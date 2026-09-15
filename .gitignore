@@ -1,0 +1,16 @@
+# Phien dang nhap - TUYET DOI khong commit, chua cookie va thong tin dang nhap
+browser-profile/
+
+# Noi dung da luu - thuoc ban quyen ben cung cap, khong phat tan lai
+lessons/
+capture/
+*.har
+
+# Moi truong Python - nguoi dung tu tao lai bang requirements.txt
+tools/venv/
+__pycache__/
+*.pyc
+
+# Tam
+*.log
+_dang-ghi.har
