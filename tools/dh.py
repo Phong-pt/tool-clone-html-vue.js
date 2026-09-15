@@ -8,6 +8,8 @@
 
     dh session-export <file.json>   Xuat phien dang nhap ra file de dua may khac
     dh session-import <file.json>   Nap phien dang nhap tu file vao may nay
+
+    dh install         Tao lai lenh `dh` tro dung ve ban cai nay
 """
 import sys, json, base64, re, html, shutil, pathlib, urllib.parse, collections
 
@@ -301,7 +303,33 @@ va xem ngay tai day.<br><br>Xong thi <b>dong cua so nay</b>.</div>"""
     write_index()
     mb = sum(f.stat().st_size for f in d.iterdir()) / 1e6
     print(f"\nDa luu: {d.name}\n  {title}\n  {words} tu, {n} request, {mb:.1f} MB")
+    if words < 50:
+        print("  Luu y: trang nay khong phai dang bai viet (quiz, bang dieu khien...)")
+        print("         nen ban doc gan nhu trong. Dung `dh open` de xem dung giao dien.")
     print(f"  dh read {d.name}   /   dh open {d.name}")
+
+
+def cmd_install():
+    """Tao ~/.local/bin/dh tro dung ve ban cai chua chinh file nay.
+
+    Duong dan suy ra tu vi tri cua dh.py chu khong tu thu muc dang dung, nen
+    chay o dau cung cho ket qua dung. Dung $PWD thi dung sai cho la hong.
+    """
+    import os
+    py = ROOT / "tools" / "venv" / "bin" / "python"
+    if not py.exists():
+        py = pathlib.Path(sys.executable)
+    target = pathlib.Path.home() / ".local" / "bin" / "dh"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(f'#!/bin/sh\nexec "{py}" "{ROOT / "tools" / "dh.py"}" "$@"\n',
+                      encoding="utf-8")
+    target.chmod(0o755)
+    print(f"Da tao: {target}")
+    print(f"  python : {py}")
+    print(f"  du lieu: {LESSONS}")
+    if str(target.parent) not in os.environ.get("PATH", "").split(":"):
+        print(f"\nCanh bao: {target.parent} chua co trong PATH. Chay:")
+        print('  echo \'export PATH="$HOME/.local/bin:$PATH"\' >> ~/.bashrc && source ~/.bashrc')
 
 
 def cmd_session_export(out):
@@ -422,6 +450,8 @@ if __name__ == "__main__":
         cmd_list()
     elif a[0] == "open":
         cmd_open(a[1]) if len(a) > 1 else cmd_list()
+    elif a[0] == "install":
+        cmd_install()
     elif a[0] == "session-export":
         cmd_session_export(a[1] if len(a) > 1 else "session.json")
     elif a[0] == "session-import":

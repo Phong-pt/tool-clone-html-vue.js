@@ -22,20 +22,27 @@ tools/venv/bin/pip install -r requirements.txt
 tools/venv/bin/playwright install chromium
 ```
 
-Nếu `python3 -m venv` báo thiếu `ensurepip` (hay gặp trên Debian/Ubuntu):
+Nếu `python3 -m venv` báo thiếu `ensurepip` — **rất hay gặp trên Debian/Ubuntu**:
 
 ```bash
-sudo apt install python3-venv
+sudo apt install python3.12-venv
+```
+
+Không có quyền `sudo` thì tự nạp pip vào môi trường ảo:
+
+```bash
+python3 -m venv --without-pip tools/venv
+curl -sS https://bootstrap.pypa.io/get-pip.py | tools/venv/bin/python
 ```
 
 Tạo lệnh `dh` gọi được từ mọi nơi:
 
 ```bash
-mkdir -p ~/.local/bin
-printf '#!/bin/sh\nexec "%s/tools/venv/bin/python" "%s/tools/dh.py" "$@"\n' "$PWD" "$PWD" \
-  > ~/.local/bin/dh
-chmod +x ~/.local/bin/dh
+tools/venv/bin/python tools/dh.py install
 ```
+
+Lệnh này tự suy đường dẫn từ vị trí của `dh.py`, nên chạy ở đâu cũng đúng.
+Nếu về sau bạn di chuyển thư mục dự án, chạy lại đúng lệnh trên là xong.
 
 Chromium của Playwright nằm ở `~/.cache/ms-playwright/` (khoảng 650 MB), ngoài
 thư mục dự án. Lỡ xoá thì cài lại bằng lệnh `playwright install chromium` ở trên.
