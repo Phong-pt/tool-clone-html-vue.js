@@ -1,5 +1,7 @@
 # Phien dang nhap - TUYET DOI khong commit, chua cookie va thong tin dang nhap
 browser-profile/
+session*.json
+*.session.json
 
 # Noi dung da luu - thuoc ban quyen ben cung cap, khong phat tan lai
 lessons/

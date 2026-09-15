@@ -5,6 +5,9 @@
     dh list            Liet ke cac bai da luu
     dh open <so|ten>   Xem lai y het ban that (slide chay duoc)
     dh read <so|ten>   Mo ban doc nhanh (mot file, anh nhung san)
+
+    dh session-export <file.json>   Xuat phien dang nhap ra file de dua may khac
+    dh session-import <file.json>   Nap phien dang nhap tu file vao may nay
 """
 import sys, json, base64, re, html, shutil, pathlib, urllib.parse, collections
 
@@ -301,6 +304,67 @@ va xem ngay tai day.<br><br>Xong thi <b>dong cua so nay</b>.</div>"""
     print(f"  dh read {d.name}   /   dh open {d.name}")
 
 
+def cmd_session_export(out):
+    """Xuat cookie + localStorage ra JSON.
+
+    Khong chep ca thu muc profile: Chromium ma hoa cookie bang khoa lay tu
+    keyring cua may do, chep sang may khac se giai ma khong ra. JSON thi
+    la van ban thuan, chay duoc o moi may.
+    """
+    from playwright.sync_api import sync_playwright
+    # storage_state() chi thay localStorage cua origin da duoc mo trong phien nay.
+    # Nhieu trang giu token dang nhap o localStorage chu khong chi trong cookie,
+    # nen phai mo qua tung origin truoc. Dung trang gia lap de khong can mang.
+    origins = set()
+    for u in LESSONS.glob("*/url.txt"):
+        p = urllib.parse.urlparse(u.read_text(encoding="utf-8").strip())
+        if p.scheme and p.netloc:
+            origins.add(f"{p.scheme}://{p.netloc}")
+    with sync_playwright() as pw:
+        ctx = pw.chromium.launch_persistent_context(str(PROFILE), headless=True)
+        if origins:
+            ctx.route("**/*", lambda r: r.fulfill(status=200, content_type="text/html", body="<html></html>"))
+            page = ctx.new_page()
+            for o in sorted(origins):
+                try:
+                    page.goto(o, timeout=15_000)
+                except Exception:
+                    pass
+        state = ctx.storage_state()
+        ctx.close()
+    pathlib.Path(out).write_text(json.dumps(state, indent=1), encoding="utf-8")
+    n_ls = sum(len(o.get("localStorage", [])) for o in state.get("origins", []))
+    kb = pathlib.Path(out).stat().st_size / 1024
+    print(f"Da xuat: {out}\n  {len(state.get('cookies', []))} cookie, "
+          f"{n_ls} muc localStorage, {kb:.0f} KB")
+    print("  File nay tuong duong mat khau - gui rieng, dung dua len repo.")
+
+
+def cmd_session_import(src):
+    from playwright.sync_api import sync_playwright
+    state = json.loads(pathlib.Path(src).read_text(encoding="utf-8"))
+    origins = state.get("origins", [])
+    with sync_playwright() as pw:
+        ctx = pw.chromium.launch_persistent_context(str(PROFILE), headless=True)
+        ctx.add_cookies(state.get("cookies", []))
+        if origins:
+            # Nap localStorage phai dung tren dung origin do. Tra ve mot trang
+            # rong gia lap de khong can mang.
+            ctx.route("**/*", lambda r: r.fulfill(status=200, content_type="text/html", body="<html></html>"))
+            page = ctx.new_page()
+            for o in origins:
+                try:
+                    page.goto(o["origin"], timeout=15_000)
+                    page.evaluate("""items => items.forEach(i =>
+                        localStorage.setItem(i.name, i.value))""", o.get("localStorage", []))
+                except Exception:
+                    pass
+        ctx.close()
+    n_ls = sum(len(o.get("localStorage", [])) for o in origins)
+    print(f"Da nap: {len(state.get('cookies', []))} cookie, {n_ls} muc localStorage.")
+    print("Thu ngay: dh save <dia-chi-bai-hoc>")
+
+
 def pick(arg):
     ds = [p for p in sorted(LESSONS.iterdir()) if (p / "session.har").exists()]
     if arg.isdigit():
@@ -358,6 +422,10 @@ if __name__ == "__main__":
         cmd_list()
     elif a[0] == "open":
         cmd_open(a[1]) if len(a) > 1 else cmd_list()
+    elif a[0] == "session-export":
+        cmd_session_export(a[1] if len(a) > 1 else "session.json")
+    elif a[0] == "session-import":
+        cmd_session_import(a[1]) if len(a) > 1 else print("Thieu ten file.")
     elif a[0] == "read":
         cmd_read(a[1]) if len(a) > 1 else cmd_list()
     else:

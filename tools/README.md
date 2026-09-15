@@ -84,6 +84,44 @@ Phiên đăng nhập được giữ trong `browser-profile/`, nên chỉ phải 
 
 ---
 
+## Dùng chung một tài khoản trên nhiều máy
+
+Đừng chép thư mục `browser-profile/` sang máy khác. Chromium mã hoá cookie
+bằng khoá lấy từ keyring của đúng máy đó, chép đi nơi khác thì giải mã không
+ra. Nó còn là 50 MB file nhị phân thay đổi liên tục, rất không hợp để chia sẻ.
+
+Thay vào đó xuất phiên đăng nhập ra JSON — vài KB, văn bản thuần, chạy được ở
+mọi máy:
+
+```bash
+# Máy đã đăng nhập
+dh session-export session.json
+
+# Máy kia, sau khi đã cài đặt xong
+dh session-import session.json
+dh save <địa-chỉ-bài-học>      # vào thẳng, không phải đăng nhập
+```
+
+File này lưu cả cookie lẫn localStorage. Phần localStorage quan trọng vì nhiều
+trang giữ token đăng nhập ở đó chứ không chỉ trong cookie — lệnh export tự mở
+qua các origin đã biết (lấy từ `url.txt` của những bài đã lưu) để đọc được
+chúng. Nghĩa là **nên lưu ít nhất một bài trước khi export**, nếu không nó
+không biết cần mở origin nào.
+
+### Cảnh báo
+
+`session.json` **tương đương mật khẩu tài khoản**. Ai có nó là đăng nhập được,
+không cần biết mật khẩu và qua được cả xác thực hai lớp. Gửi riêng, đừng đưa
+vào repo — `.gitignore` đã chặn sẵn `session*.json`.
+
+Phiên sẽ hết hạn sau một thời gian tuỳ trang. Khi máy kia bị đá ra thì export
+lại từ máy còn đăng nhập.
+
+Ngoài ra, phần lớn nền tảng học trực tuyến cấm dùng chung tài khoản trong điều
+khoản sử dụng. Đây là việc bạn tự cân nhắc.
+
+---
+
 ## Kết quả
 
 ```
