@@ -12,3 +12,5 @@ B3: Mở file urls.txt. Điền các URLs ở bước 2. Lưu ý ko comment cùn
 B4: Chạy urls.bat trên terminal (khuyên dùng powershell). Code đã được thiết kế tự động chạy tắt và lưu mà không cần click chuột. Xong thì test thử lại với dh open [đường dẫn tương đối và tuyệt đối]. Nên dùng powershell vì nhấn 1 chữ ấn tab nó tự điền đường dẫn dễ dàng hơn. Nhớ là không được để dấu `\` ở cuối. Ví dụ trực quan:
 
 ![alt text](image-1.png)
+
+B5: Sau khi clone xong 1 khóa tạo thư mục riêng ứng với tên khóa học ở thư mục course rồi file chuyển sang đó. Để lại thư mục lessons trống (file index.html để đó đừng chuyển sang) để trông sạch sẽ cho lần clone khóa tiếp.
