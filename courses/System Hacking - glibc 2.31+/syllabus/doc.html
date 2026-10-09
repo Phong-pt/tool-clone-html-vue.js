@@ -1,0 +1,280 @@
+<!doctype html><meta charset="utf-8"><title>Binary Exploitation Techniques on glibc 2.31 and Later | Dreamhack | Learn | Dreamhack</title><style>:root{color-scheme:light dark}
+body{font:17px/1.75 -apple-system,Segoe UI,system-ui,sans-serif;max-width:820px;margin:0 auto;
+padding:28px 22px 80px;background:#fff;color:#1f2933}
+h1{font-size:29px;margin:32px 0 14px;line-height:1.3}
+h2{font-size:23px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid #e4e8ed}
+h3{font-size:19px;margin:24px 0 10px}
+p{margin:14px 0}li{margin:6px 0}
+img{max-width:100%;height:auto;display:block;margin:20px auto;border:1px solid #e4e8ed;border-radius:6px}
+pre{background:#f6f8fa;border:1px solid #e4e8ed;border-radius:6px;padding:14px 16px;overflow-x:auto;
+font:13.5px/1.6 ui-monospace,Menlo,monospace}
+code{background:#f0f3f6;padding:2px 5px;border-radius:4px;font:13.5px ui-monospace,Menlo,monospace}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}
+th,td{border:1px solid #e4e8ed;padding:8px 11px;text-align:left}th{background:#f6f8fa}
+blockquote{margin:18px 0;padding:6px 18px;border-left:4px solid #c9d3de;color:#5b6773}
+a{color:#2563eb}
+@media(prefers-color-scheme:dark){body{background:#0f1419;color:#d7dde4}
+h2{border-color:#232b33}img{border-color:#232b33}pre{background:#161b22;border-color:#232b33}
+code{background:#1c232b}th,td{border-color:#232b33}th{background:#161b22}
+blockquote{border-color:#2f3a45;color:#9aa6b2}a{color:#7dd3fc}}</style><h1>Binary Exploitation Techniques on glibc 2.31 and Later | Dreamhack | Learn | Dreamhack</h1>
+<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyNiIgdmlld0JveD0iMCAwIDQwMCAyMjYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF80OTcxXzE5ODYpIj4KPG1hc2sgaWQ9Im1hc2swXzQ5NzFfMTk4NiIgc3R5bGU9Im1hc2stdHlwZTpsdW1pbmFuY2UiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSI0MDAiIGhlaWdodD0iMjI2Ij4KPHBhdGggZD0iTTQwMCAwSDBWMjI2SDQwMFYwWiIgZmlsbD0id2hpdGUiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzQ5NzFfMTk4NikiPgo8cGF0aCBkPSJNNDAwIDBIMFYyMjZINDAwVjBaIiBmaWxsPSIjRkZGM0ZBIi8+CjxwYXRoIGQ9Ik00MDIuMTk2IDIyOC42OUwxMzcuMTI0IDIyOC41N0wyNjkuNjYgLTAuOTc5OThMNDAyLjE5NiAyMjguNjlaTTEzOC44NTUgMjI3LjU3TDQwMC40NjQgMjI3LjY4OUwyNjkuNjU5IDEuMDE5MDRMMTM4Ljg1NSAyMjcuNTdaIiBmaWxsPSIjRkZCNkU5Ii8+CjxwYXRoIGQ9Ik0yNjIuNjYzIDIyNy45NEwyNjMuMDk2IDIyOC42OUwtMS45NjYzMSAyMjguNTdMMTMwLjEyNiAtMC4yMjk5OEwxMzAuNTYgLTAuOTc5OThMMjYyLjY2MyAyMjcuOTRaTS0wLjIzNDg2MyAyMjcuNTdMMjYxLjM2MyAyMjcuNjg5TDEzMC41NTkgMS4wMjAwMkwtMC4yMzQ4NjMgMjI3LjU3WiIgZmlsbD0iI0ZGQjZFOSIvPgo8L2c+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMV80OTcxXzE5ODYpIj4KPHBhdGggZD0iTTMyOCAwVjQ2LjQxNjVWNjBMMzUyLjI5MSA0Ni40MTY1TDM3NiA2MFY0Ni40MTY1VjBIMzI4WiIgZmlsbD0iI0ZGNTFBRiIvPgo8cGF0aCBkPSJNMzQ3LjM3OCAzMC42NjkySDM1Ny4xODlWMTMuNTc1N0wzNDcuMzc4IDMwLjY2OTJaIiBmaWxsPSIjQzkwOTg0Ii8+CjxwYXRoIGQ9Ik0zNTcuMTg5IDEzLjU3NTdWMzAuNjY5MkgzNjdMMzU3LjE4OSAxMy41NzU3WiIgZmlsbD0iI0M5MDk4NCIvPgo8cGF0aCBkPSJNMzQ2LjgxMSAxMy41NzAxTDMzNyAzMC42Njg5SDM1Ni42MjJMMzQ2LjgxMSAxMy41NzAxWiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8cGF0aCBkPSJNMjUuNjE3MiA0OC45Mzc1TDI4LjM3NyA0Ny4wMjE1QzI5LjUxOTUgNDkuMzU5NCAzMS43MTY4IDUxLjAyOTMgMzQuOTUxMiA1MS4wMjkzQzM3LjcxMDkgNTEuMDI5MyAzOS44NTU1IDQ5LjcxMDkgMzkuODU1NSA0Ny42MTkxQzM5Ljg1NTUgNDUuNjE1MiAzNy45NTcgNDQuNzM2MyAzNC40NDE0IDQzLjYxMTNDMjkuOTA2MiA0Mi4xNTIzIDI2LjMzNzkgNDAuNjQwNiAyNi4zNzMgMzYuNDIxOUMyNi40MDgyIDMyLjA2MjUgMzAuNTIxNSAyOS43NzczIDM0LjQ5NDEgMjkuNzc3M0MzOC45MDYyIDI5Ljc3NzMgNDEuNzE4OCAzMi4xNTA0IDQzLjA1NDcgMzQuNjk5Mkw0MC4xODk1IDM2LjcwMzFDMzkuMTY5OSAzNC44NTc0IDM3LjIzNjMgMzMuMTM0OCAzNC40OTQxIDMzLjEzNDhDMzIuMjI2NiAzMy4xMzQ4IDMwLjA4MiAzNC4yOTQ5IDMwLjA4MiAzNi40MDQzQzMwLjA4MiAzOC41MTM3IDMyLjAzMzIgMzkuMDc2MiAzNS40MDgyIDQwLjIxODhDMzkuODU1NSA0MS43MzA1IDQzLjU2NDUgNDIuOTYwOSA0My41NjQ1IDQ3LjU4NEM0My41NjQ1IDUyLjExOTEgMzkuMTE3MiA1NC4zNTE2IDM1LjAyMTUgNTQuMzUxNkMzMC4zNDU3IDU0LjM1MTYgMjYuOTg4MyA1MS45NjA5IDI1LjYxNzIgNDguOTM3NVpNNTEuNzkxNyA1NC4yNDYxTDQ0LjUxNDQgMzcuMTI1SDQ4LjM0NjRMNTMuNjAyMyA1MC40MTQxTDU4LjgyMyAzNy4xMjVINjIuNjU1TDU0LjU2OTEgNTYuMTQ0NUM1My4yMTU1IDU5LjI3MzQgNTEuNzU2NiA2MS4zODI4IDQ3LjY0MzMgNjEuMzgyOEM0Ni4xNDkxIDYxLjM4MjggNDUuMTQ3MiA2MC45MjU4IDQ0Ljg0ODQgNjAuNzY3Nkw0NS4yMTc1IDU3Ljg4NDhDNDUuNjkyMSA1OC4wOTU3IDQ2LjYwNjIgNTguMzI0MiA0Ny40ODUxIDU4LjMyNDJDNDkuNzUyNyA1OC4zMjQyIDUwLjY2NjcgNTcuMTgxNiA1MS40MjI2IDU1LjIxMjlMNTEuNzkxNyA1NC4yNDYxWk02My4zNzY0IDUwLjQ0OTJMNjUuOTYwNCA0OC4zNTc0QzY2LjkwOTYgNTAuMDA5OCA2OC41MjY4IDUxLjE1MjMgNzAuNjcxMyA1MS4xNTIzQzcyLjQ4MTkgNTEuMTUyMyA3My44MzU0IDUwLjQzMTYgNzMuODM1NCA0OS4yODkxQzczLjgzNTQgNDguMDQxIDcyLjc5ODMgNDcuNjU0MyA3MC4zMTk4IDQ3LjA5MThDNjYuNjk4NyA0Ni4yODMyIDY0LjExNDcgNDUuMTQwNiA2NC4xMTQ3IDQxLjgwMDhDNjQuMTE0NyAzOC43NDIyIDY2LjkwOTYgMzYuNzczNCA3MC4zNTQ5IDM2Ljc3MzRDNzMuNTAxNCAzNi43NzM0IDc1LjkwOTYgMzguNDA4MiA3Ny4wMzQ2IDQwLjI1MzlMNzQuNjk2NyA0Mi4yNTc4QzczLjc4MjcgNDAuOTU3IDcyLjM0MTMgMzkuOTU1MSA3MC4zNTQ5IDM5Ljk1NTFDNjguNjg1IDM5Ljk1NTEgNjcuNTYgNDAuNjU4MiA2Ny41NiA0MS43NDhDNjcuNTYgNDMuMDMxMiA2OC44MDggNDMuMzgyOCA3MS4yODY2IDQzLjk4MDVDNzQuOTYwNCA0NC44NzcgNzcuMzUxIDQ2LjA3MjMgNzcuMzUxIDQ5LjI4OTFDNzcuMzUxIDUyLjM2NTIgNzQuMjU3MyA1NC4zNTE2IDcwLjY3MTMgNTQuMzUxNkM2Ny4zODQyIDU0LjM1MTYgNjQuNjc3MiA1Mi44Mzk4IDYzLjM3NjQgNTAuNDQ5MlpNODEuNzExMSA0MC4wNzgxSDc4LjcwNTJWMzcuMTI1SDgxLjc2MzhWMzEuNzEwOUg4NS4xNTY0VjM3LjEyNUg5MC41MTc3VjQwLjA3ODFIODUuMTkxNlY0OC41MTU2Qzg1LjE5MTYgNTAuMzA4NiA4Ni4yMjg3IDUxLjIwNTEgODcuOTUxMyA1MS4yMDUxQzg4Ljc1OTkgNTEuMjA1MSA4OS44NjczIDUwLjk3NjYgOTAuNjkzNSA1MC42MjVMOTEuMTUwNSA1My42MTMzQzkwLjMwNjggNTQuMDUyNyA4OC44MTI3IDU0LjM1MTYgODcuNDU5MSA1NC4zNTE2QzgzLjkyNTkgNTQuMzUxNiA4MS43MTExIDUyLjM2NTIgODEuNzExMSA0OC45Mzc1VjQwLjA3ODFaTTkyLjA2NTMgNDUuNTgwMUM5Mi4wNjUzIDQwLjU1MjcgOTUuNjY4OCAzNi43NzM0IDEwMC43ODQgMzYuNzczNEMxMDUuNzA2IDM2Ljc3MzQgMTA4LjkwNSA0MC40Mjk3IDEwOC45MDUgNDQuOTQ3M0MxMDguOTA1IDQ1LjQ3NDYgMTA4Ljg3IDQ2LjAxOTUgMTA4Ljc2NSA0Ni41NjQ1SDk1LjY2ODhDOTUuODI3IDQ5LjA5NTcgOTcuOTg5MSA1MS4wODIgMTAwLjkwNyA1MS4wODJDMTAzLjAxNiA1MS4wODIgMTA0LjcwNCA1MC4xODU1IDEwNS45NyA0OC4xOTkyTDEwOC41MzYgNTAuMDYyNUMxMDYuOTcyIDUyLjg3NSAxMDMuODk1IDU0LjM1MTYgMTAwLjkwNyA1NC4zNTE2Qzk1LjgwOTUgNTQuMzUxNiA5Mi4wNjUzIDUwLjU4OTggOTIuMDY1MyA0NS41ODAxWk05NS43NTY3IDQzLjk2MjlIMTA1LjM3MkMxMDUuMTYxIDQxLjU4OTggMTAzLjE3NSAzOS45MTk5IDEwMC43NDkgMzkuOTE5OUM5OC4xNjQ5IDM5LjkxOTkgOTYuMTk2MiA0MS41ODk4IDk1Ljc1NjcgNDMuOTYyOVpNMTEyLjMzNCA1NFYzNy4xMjVIMTE1LjgzMlYzOS4yNTJDMTE2LjM3NyAzOC4zOTA2IDExNy45NzYgMzYuNzczNCAxMjAuOTQ3IDM2Ljc3MzRDMTIzLjg0NyAzNi43NzM0IDEyNS44ODYgMzcuOTY4OCAxMjYuOTU5IDM5LjkxOTlDMTI3Ljk3OCAzOC4yNjc2IDEzMC4wODggMzYuNzczNCAxMzIuOTg4IDM2Ljc3MzRDMTM3LjQ4OCAzNi43NzM0IDEzOS45MTQgMzkuNjU2MiAxMzkuOTE0IDQzLjc1MlY1NEgxMzYuNDE2VjQ0LjQ5MDJDMTM2LjQxNiA0MS42OTUzIDEzNC45MjEgNDAuMDc4MSAxMzIuNDQzIDQwLjA3ODFDMTI5Ljk4MiA0MC4wNzgxIDEyNy45NjEgNDEuNjI1IDEyNy44NzMgNDQuMjc5M1Y1NEgxMjQuMzc1VjQ0LjQ5MDJDMTI0LjM3NSA0MS42OTUzIDEyMi44OCA0MC4wNzgxIDEyMC40MDIgNDAuMDc4MUMxMTcuODg4IDQwLjA3ODEgMTE1LjgzMiA0MS42OTUzIDExNS44MzIgNDQuNDkwMlY1NEgxMTIuMzM0Wk0xNTIuMjcyIDMwLjEyODlIMTU1Ljk2NFY0MC4xNDg0SDE2OC45MDFWMzAuMTI4OUgxNzIuNTkzVjU0SDE2OC45MDFWNDMuNDg4M0gxNTUuOTY0VjU0SDE1Mi4yNzJWMzAuMTI4OVpNMTc2LjUxMyA0OS4yMDEyQzE3Ni41MTMgNDYuMDM3MSAxNzkuNTM3IDQzLjg1NzQgMTgzLjk2NyA0My44NTc0QzE4NS45ODggNDMuODU3NCAxODcuNDQ3IDQ0LjI3OTMgMTg4LjIyIDQ0LjY0ODRWNDMuNzM0NEMxODguMjIgNDEuNjI1IDE4Ni41MTUgNDAuMDQzIDE4My44OTYgNDAuMDQzQzE4MS44MDQgNDAuMDQzIDE4MC4wNjQgNDEuMjM4MyAxNzkuMDYyIDQyLjM4MDlMMTc2Ljg2NSA0MC4yMDEyQzE3OC4xNjYgMzguNTQ4OCAxODAuODczIDM2Ljc3MzQgMTgzLjk0OSAzNi43NzM0QzE4OC42OTUgMzYuNzczNCAxOTEuNzAxIDM5LjMzOTggMTkxLjcwMSA0My40MzU1VjU0SDE4OC4yOTFWNTEuODIwM0MxODcuMjU0IDUzLjQwMjMgMTg1LjMwMyA1NC4zNTE2IDE4My4wMzUgNTQuMzUxNkMxNzkuMzc5IDU0LjM1MTYgMTc2LjUxMyA1Mi41MDU5IDE3Ni41MTMgNDkuMjAxMlpNMTgwLjAyOSA0OS4wNzgxQzE4MC4wMjkgNTAuNjA3NCAxODEuNTU4IDUxLjUwMzkgMTgzLjU0NSA1MS41MDM5QzE4Ni4yODcgNTEuNTAzOSAxODguMjIgNDkuNjIzIDE4OC4yMiA0Ny4zMjAzQzE4Ny41IDQ2Ljk1MTIgMTg1Ljg4MyA0Ni41MTE3IDE4NC4wNTQgNDYuNTExN0MxODEuODU3IDQ2LjUxMTcgMTgwLjAyOSA0Ny4yNSAxODAuMDI5IDQ5LjA3ODFaTTIwMy44MTMgNTQuMzUxNkMxOTguNjk4IDU0LjM1MTYgMTk0Ljg2NiA1MC40NjY4IDE5NC44NjYgNDUuNTQ0OUMxOTQuODY2IDQwLjYwNTUgMTk4Ljg1NiAzNi43NzM0IDIwMy45NTQgMzYuNzczNEMyMDcuMjc2IDM2Ljc3MzQgMjEwLjA1MyAzOC41MTM3IDIxMS42MzUgNDEuMzk2NUwyMDguOTQ2IDQzLjIyNDZDMjA3Ljg5MSA0MS4yNzM0IDIwNS45OTMgNDAuMDQzIDIwMy44ODMgNDAuMDQzQzIwMC42MzEgNDAuMDQzIDE5OC4zODEgNDIuNDUxMiAxOTguMzgxIDQ1LjU0NDlDMTk4LjM4MSA0OC42NTYyIDIwMC42ODQgNTEuMDgyIDIwMy44MTMgNTEuMDgyQzIwNi4wMSA1MS4wODIgMjA3LjgzOCA0OS45MjE5IDIwOC45OTkgNDcuOTE4TDIxMS42MTggNDkuNzYzN0MyMTAuMDcxIDUyLjU0MSAyMDcuMjIzIDU0LjM1MTYgMjAzLjgxMyA1NC4zNTE2Wk0yMTQuNjk1IDI5LjI1SDIxOC4yMVY0NC40NTUxTDIyNS41NzUgMzcuMTI1SDIzMC4zNTdMMjIzLjA5NyA0NC4xOTE0TDIzMC42MzggNTRIMjI2LjIyNkwyMjAuNTY2IDQ2LjYzNDhMMjE4LjIxIDQ4Ljk5MDJWNTRIMjE0LjY5NVYyOS4yNVpNMjMyLjMwOSAzMS40NjQ4QzIzMi4zMDkgMzAuMTk5MiAyMzMuMTg3IDI5LjMyMDMgMjM0LjQ1MyAyOS4zMjAzQzIzNS43MTkgMjkuMzIwMyAyMzYuNjE1IDMwLjE5OTIgMjM2LjYxNSAzMS40NjQ4QzIzNi42MTUgMzIuNzMwNSAyMzUuNzE5IDMzLjYwOTQgMjM0LjQ1MyAzMy42MDk0QzIzMy4xODcgMzMuNjA5NCAyMzIuMzA5IDMyLjczMDUgMjMyLjMwOSAzMS40NjQ4Wk0yMzYuMTkzIDU0SDIzMi43MTNWMzcuMTI1SDIzNi4xOTNWNTRaTTI0NC4yOTggNTRIMjQwLjgxN1YzNy4xMjVIMjQ0LjMxNVYzOS4yNTJDMjQ0Ljg3OCAzOC4zOTA2IDI0Ni40NzcgMzYuNzczNCAyNDkuNTAxIDM2Ljc3MzRDMjU0LjE0MSAzNi43NzM0IDI1Ni41ODUgMzkuNjU2MiAyNTYuNTg1IDQzLjc1MlY1NEgyNTMuMTA0VjQ0LjQ5MDJDMjUzLjEwNCA0MS42OTUzIDI1MS41NzUgNDAuMDc4MSAyNDguOTU2IDQwLjA3ODFDMjQ2LjM4OSA0MC4wNzgxIDI0NC4yOTggNDEuNjk1MyAyNDQuMjk4IDQ0LjQ5MDJWNTRaTTI2OC4zMSA1NC4zNTE2QzI2My41MTEgNTQuMzUxNiAyNTkuODM3IDUwLjY2MDIgMjU5LjgzNyA0NS40NzQ2QzI1OS44MzcgNDAuMjg5MSAyNjMuNTExIDM2Ljc3MzQgMjY4LjMxIDM2Ljc3MzRDMjcxLjE3NSAzNi43NzM0IDI3My4wNzQgMzcuODI4MSAyNzQuMzIyIDM5LjQyNzdWMzcuMTI1SDI3Ny44MDJWNTIuNjgxNkMyNzcuODAyIDU3Ljk5MDIgMjc0LjE5OSA2MS4zODI4IDI2OC41MjEgNjEuMzgyOEMyNjUuNDI3IDYxLjM4MjggMjYyLjU2MiA2MC4wODIgMjYwLjYyOCA1Ny43NjE3TDI2Mi45MTMgNTUuNDk0MUMyNjQuNTEzIDU3LjIzNDQgMjY2LjMyNCA1OC4yMTg4IDI2OC41OTEgNTguMjE4OEMyNzIuMDU0IDU4LjIxODggMjc0LjMyMiA1Ni4xOTczIDI3NC4zMjIgNTMuMTIxMVY1MS42OTczQzI3My4xNDQgNTMuMjI2NiAyNzEuMTc1IDU0LjM1MTYgMjY4LjMxIDU0LjM1MTZaTTI2OC43MzIgMzkuOTAyM0MyNjUuNDggMzkuOTAyMyAyNjMuMzE4IDQyLjM2MzMgMjYzLjMxOCA0NS40NzQ2QzI2My4zMTggNDguNTg1OSAyNjUuNDggNTEuMjIyNyAyNjguNzMyIDUxLjIyMjdDMjcxLjk4NCA1MS4yMjI3IDI3NC4zMDQgNDguNTg1OSAyNzQuMzA0IDQ1LjQ3NDZDMjc0LjMwNCA0Mi4zNjMzIDI3MS45NjYgMzkuOTAyMyAyNjguNzMyIDM5LjkwMjNaTTM0LjAwMiA5Ny4zNTE2QzI5LjIwMzEgOTcuMzUxNiAyNS41MjkzIDkzLjY2MDIgMjUuNTI5MyA4OC40NzQ2QzI1LjUyOTMgODMuMjg5MSAyOS4yMDMxIDc5Ljc3MzQgMzQuMDAyIDc5Ljc3MzRDMzYuODY3MiA3OS43NzM0IDM4Ljc2NTYgODAuODI4MSA0MC4wMTM3IDgyLjQyNzdWODAuMTI1SDQzLjQ5NDFWOTUuNjgxNkM0My40OTQxIDEwMC45OSAzOS44OTA2IDEwNC4zODMgMzQuMjEyOSAxMDQuMzgzQzMxLjExOTEgMTA0LjM4MyAyOC4yNTM5IDEwMy4wODIgMjYuMzIwMyAxMDAuNzYyTDI4LjYwNTUgOTguNDk0MUMzMC4yMDUxIDEwMC4yMzQgMzIuMDE1NiAxMDEuMjE5IDM0LjI4MzIgMTAxLjIxOUMzNy43NDYxIDEwMS4yMTkgNDAuMDEzNyA5OS4xOTczIDQwLjAxMzcgOTYuMTIxMVY5NC42OTczQzM4LjgzNTkgOTYuMjI2NiAzNi44NjcyIDk3LjM1MTYgMzQuMDAyIDk3LjM1MTZaTTM0LjQyMzggODIuOTAyM0MzMS4xNzE5IDgyLjkwMjMgMjkuMDA5OCA4NS4zNjMzIDI5LjAwOTggODguNDc0NkMyOS4wMDk4IDkxLjU4NTkgMzEuMTcxOSA5NC4yMjI3IDM0LjQyMzggOTQuMjIyN0MzNy42NzU4IDk0LjIyMjcgMzkuOTk2MSA5MS41ODU5IDM5Ljk5NjEgODguNDc0NkMzOS45OTYxIDg1LjM2MzMgMzcuNjU4MiA4Mi45MDIzIDM0LjQyMzggODIuOTAyM1pNNTEuNTQ1NiA3Mi4yNVY5N0g0OC4wNjUyVjcyLjI1SDUxLjU0NTZaTTU1Ljc2NTEgNzQuNDY0OEM1NS43NjUxIDczLjE5OTIgNTYuNjQ0IDcyLjMyMDMgNTcuOTA5NiA3Mi4zMjAzQzU5LjE3NTIgNzIuMzIwMyA2MC4wNzE3IDczLjE5OTIgNjAuMDcxNyA3NC40NjQ4QzYwLjA3MTcgNzUuNzMwNSA1OS4xNzUyIDc2LjYwOTQgNTcuOTA5NiA3Ni42MDk0QzU2LjY0NCA3Ni42MDk0IDU1Ljc2NTEgNzUuNzMwNSA1NS43NjUxIDc0LjQ2NDhaTTU5LjY0OTggOTdINTYuMTY5NFY4MC4xMjVINTkuNjQ5OFY5N1pNNjQuMjczNiA5N1Y3Mi4yNUg2Ny43NTQxVjgyLjQyNzdDNjkuMDAyMSA4MC44MjgxIDcwLjkwMDUgNzkuNzczNCA3My43NjU4IDc5Ljc3MzRDNzguNTY0NiA3OS43NzM0IDgyLjIzODQgODMuMjg5MSA4Mi4yMzg0IDg4LjQ3NDZDODIuMjM4NCA5My42NjAyIDc4LjU2NDYgOTcuMzUxNiA3My43NjU4IDk3LjM1MTZDNzAuOTAwNSA5Ny4zNTE2IDY5LjAwMjEgOTYuMjk2OSA2Ny43NTQxIDk0LjY5NzNWOTdINjQuMjczNlpNNjcuNzcxNiA4OC40NzQ2QzY3Ljc3MTYgOTEuNTg1OSA3MC4wOTIgOTQuMjIyNyA3My4zNDM5IDk0LjIyMjdDNzYuNTk1OSA5NC4yMjI3IDc4Ljc1OCA5MS41ODU5IDc4Ljc1OCA4OC40NzQ2Qzc4Ljc1OCA4NS4zNjMzIDc2LjU5NTkgODIuOTAyMyA3My4zNDM5IDgyLjkwMjNDNzAuMTA5NSA4Mi45MDIzIDY3Ljc3MTYgODUuMzYzMyA2Ny43NzE2IDg4LjQ3NDZaTTkzLjM2NjEgOTcuMzUxNkM4OC4yNTA5IDk3LjM1MTYgODQuNDE4OCA5My40NjY4IDg0LjQxODggODguNTQ0OUM4NC40MTg4IDgzLjYwNTUgODguNDA5MSA3OS43NzM0IDkzLjUwNjcgNzkuNzczNEM5Ni44MjkgNzkuNzczNCA5OS42MDYzIDgxLjUxMzcgMTAxLjE4OCA4NC4zOTY1TDk4LjQ5ODkgODYuMjI0NkM5Ny40NDQyIDg0LjI3MzQgOTUuNTQ1OCA4My4wNDMgOTMuNDM2NCA4My4wNDNDOTAuMTg0NSA4My4wNDMgODcuOTM0NSA4NS40NTEyIDg3LjkzNDUgODguNTQ0OUM4Ny45MzQ1IDkxLjY1NjIgOTAuMjM3MiA5NC4wODIgOTMuMzY2MSA5NC4wODJDOTUuNTYzNCA5NC4wODIgOTcuMzkxNSA5Mi45MjE5IDk4LjU1MTYgOTAuOTE4TDEwMS4xNzEgOTIuNzYzN0M5OS42MjM5IDk1LjU0MSA5Ni43NzYyIDk3LjM1MTYgOTMuMzY2MSA5Ny4zNTE2Wk0xMTAuNDM2IDc4LjMzMkMxMTEuNTc4IDc1LjA0NDkgMTE0LjgzIDcyLjc3NzMgMTE4LjMyOCA3Mi43NzczQzEyMy4wNTcgNzIuNzc3MyAxMjYuMzk3IDc1LjgwMDggMTI2LjM5NyA4MC4xMDc0QzEyNi4zOTcgODQuNzEyOSAxMjIuODY0IDg2LjY0NjUgMTE5LjcxNyA4OS4wMzcxQzExNy43MTMgOTAuNTQ4OCAxMTUuMTI5IDkyLjUxNzYgMTE1LjA1OSA5My41MDJIMTI2Ljc4NFY5N0gxMTAuNzg3Vjk1LjQwMDRDMTEwLjc4NyA5MS4xOTkyIDExNC43OTUgODguNTQ0OSAxMTcuNzY2IDg2LjI1OThDMTIwLjcwMSA4NC4wMDk4IDEyMi41MyA4Mi41MTU2IDEyMi41MyA4MC4xNzc3QzEyMi41MyA3Ny44NzUgMTIwLjgyNSA3Ni4yNzU0IDExOC4zMjggNzYuMjc1NEMxMTYuMjg5IDc2LjI3NTQgMTE0LjM5MSA3Ny42MTEzIDExMy41NDcgNzkuODI2MkwxMTAuNDM2IDc4LjMzMlpNMTI5LjM4NiA5NS4yMDdDMTI5LjM4NiA5NC4wMTE3IDEzMC4zIDkzLjA0NDkgMTMxLjUzIDkzLjA0NDlDMTMyLjc2MSA5My4wNDQ5IDEzMy42OTIgOTQuMDExNyAxMzMuNjkyIDk1LjIwN0MxMzMuNjkyIDk2LjQwMjMgMTMyLjc2MSA5Ny4zNTE2IDEzMS41MyA5Ny4zNTE2QzEzMC4zIDk3LjM1MTYgMTI5LjM4NiA5Ni40MDIzIDEyOS4zODYgOTUuMjA3Wk0xMzYuMDMxIDkxLjk5MDJMMTM5LjEyNSA5MC4yODUyQzE0MC4wMjEgOTIuNSAxNDEuOTcyIDkzLjg4ODcgMTQ0LjM2MyA5My44ODg3QzE0Ni44NzcgOTMuODg4NyAxNDguNzA1IDkyLjM3NyAxNDguNzA1IDkwLjMyMDNDMTQ4LjcwNSA4OC4wNzAzIDE0Ni43MTkgODYuNTIzNCAxNDMuODM2IDg2LjUyMzRIMTQwLjg2NVY4My4zMDY2SDE0My44MzZDMTQ2LjA4NiA4My4zMDY2IDE0OC4xNDIgODIuMTI4OSAxNDguMTQyIDc5LjU2MjVDMTQ4LjE0MiA3Ny41NzYyIDE0Ni40MzcgNzYuMTg3NSAxNDMuOTk0IDc2LjE4NzVDMTQxLjUxNSA3Ni4xODc1IDEzOS43OTMgNzcuOTQ1MyAxMzkuMTA3IDc5LjYxNTJMMTM2LjAzMSA3Ny45NjI5QzEzNy4zNDkgNzQuNzQ2MSAxNDAuMzU1IDcyLjc3NzMgMTQzLjkyNCA3Mi43NzczQzE0OC42MzUgNzIuNzc3MyAxNTEuOTIyIDc1LjUzNzEgMTUxLjkyMiA3OS41MDk4QzE1MS45MjIgODEuOTAwNCAxNTAuNTY4IDgzLjk1NyAxNDguNDk0IDg0Ljc4MzJDMTUwLjkwMiA4NS41OTE4IDE1Mi40ODQgODcuNzg5MSAxNTIuNDg0IDkwLjM3M0MxNTIuNDg0IDk0LjQxNiAxNDkuMDkyIDk3LjM1MTYgMTQ0LjQzMyA5Ny4zNTE2QzE0MC41MzEgOTcuMzUxNiAxMzcuNDAyIDk1LjM0NzcgMTM2LjAzMSA5MS45OTAyWk0xNTguNjkgOTdWNzYuNDY4OEgxNTQuMTM3VjczLjEyODlIMTYyLjM4MVY5N0gxNTguNjlaTTE2NS41OTkgODMuMjg5MUgxNzMuMTA1Vjc1LjgxODRIMTc2Ljc2MVY4My4yODkxSDE4NC4zMDJWODYuNzUySDE3Ni43NjFWOTQuMzQ1N0gxNzMuMTA1Vjg2Ljc1MkgxNjUuNTk5VjgzLjI4OTFaIiBmaWxsPSIjNDk0OTQ5Ii8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfNDk3MV8xOTg2Ij4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIyMjYiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjxjbGlwUGF0aCBpZD0iY2xpcDFfNDk3MV8xOTg2Ij4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjYwIiBmaWxsPSJ3aGl0ZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzI4KSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=">
+
+<h1>Why It's Worth Your Time</h1>
+<p>glibc is the core library used by programs running on Linux, responsible for critical functions like heap management and file I/O. Because of this, it has long been a prime target for attackers and a key focus in exploit research. In fact, glibc-based exploits frequently appear in both CTF competitions and real-world hacking scenarios. However, as security protections evolve, many traditional exploit methods have become harder to use, driving the need for new, advanced techniques.<br>
+This Path covers advanced system hacking techniques using libraries in environments with glibc 2.31 or later. You’ll gain the practical knowledge required for today’s CTF challenges and real-world security research. This Skill Path will be updated with additional Units as needed.</p>
+<h1>Topics Covered</h1>
+<ul>
+<li>Libc GOT Overwrite</li>
+<li>File Stream Oriented Programming (FSOP)</li>
+<li>Hands-on exercises for each attack technique</li>
+</ul>
+<h1>Recommended For</h1>
+<ul>
+<li>Learners who want to master system exploitation using the latest glibc</li>
+<li>CTF participants tackling advanced challenges</li>
+<li>Aspiring vulnerability researchers, exploit developers, or security professionals</li>
+<li>Students who already know basic heap exploitation and want to advance to bypassing modern mitigations</li>
+</ul>
+<h1>Prerequisite Knowledge</h1>
+<ul>
+<li>Understanding of basic system exploitation techniques</li>
+<li>Knowledge of C/C++ programming and memory structures</li>
+<li>Familiarity with assembly language and debugging tools (gdb, pwndbg, etc.)</li>
+</ul>
+<ol><li><div>
+        1
+      </div> <div><div level="1" seo_title="libc GOT Overwrite" category_name="System Hacking" category_slug="system-hacking" description="# Topics Covered
+- GOT Overwrite technique targeting .got.plt section in glibc
+- .got.plt functions referenced by glibc functions
+
+# Recommended For
+- Those interested in mitigations and attack techniques in glibc
+
+# Prerequisites Knowledge
+- Basic understanding of system hacking in Linux environment
+
+# Environment
+- x86-64 Ubuntu 22.04 64-bit (glibc 2.35)" seo_description="Learn GOT Overwrite targeting .got.plt section in libc." average_time="60" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object],[object Object],[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/glibc-libc-got-overwrite"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/glibc-libc-got-overwrite">libc GOT Overwrite (glibc ≤ 2.38)</a></div> <div><div><span></span> <span>
+      9.5
+    </span></div> <span>(8)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/glibc-libc-got-overwrite">libc GOT Overwrite (glibc ≤ 2.38)</a></div> <div><div><span></span> <span>
+      9.5
+    </span></div> <span>(8)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Learn the GOT Overwrite attack on the .got.plt section of libc, a technique effective up to glibc 2.38.
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <!----> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>libc GOT Overwrite</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/799">
+        Libc.so .got.plt
+      </a> <a href="https://learn.dreamhack.io/799">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] libc GOT Overwrite</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/800">
+        Exploit Tech: libc.so .got.plt
+      </a> <a href="https://learn.dreamhack.io/800">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/2041">
+        Libc GOT Overwrite
+      </a> <a href="/wargame/challenges/2041">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        2
+      </div> <div><div level="2" seo_title="Tcache Stashing Unlinking" category_name="System Hacking" category_slug="system-hacking" description="# Topics Covered
+- How smallbin works in glibc heap
+- Optimization in glibc heap (Stashing)
+- Arbitrary Address Write using Tcache Stashing Unlink attack
+
+# Recommended For
+- Those interested in mitigations and attack techniques in glibc
+
+# Prerequisites Knowledge
+- Basic understanding of system hacking in Linux environment
+
+# Environment
+- x86-64 Ubuntu 22.04 64-bit (glibc 2.35)" seo_description="Learn Tcache Stashing Unlinking technique, targeting glibc heap." average_time="60" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object],[object Object],[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/glibc-tcache-stashing-unlink"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/glibc-tcache-stashing-unlink">Tcache Stashing Unlink (TSU) (glibc 2.26+)</a></div> <div><div><span></span> <span>
+      9.6
+    </span></div> <span>(5)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/glibc-tcache-stashing-unlink">Tcache Stashing Unlink (TSU) (glibc 2.26+)</a></div> <div><div><span></span> <span>
+      9.6
+    </span></div> <span>(5)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Learn Tcache Stashing Attack technique, targeting Stashing mechanism in glibc heap.
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <!----> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Tcache Stashing Unlink</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/797">
+        Tcache Stashing Unlink
+      </a> <a href="https://learn.dreamhack.io/797">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] Tcache Stashing Unlink</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/798">
+        Exploit Tech: Tcache Stashing Unlink
+      </a> <a href="https://learn.dreamhack.io/798">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/2039">
+        Tcache Stashing Unlink
+      </a> <a href="/wargame/challenges/2039">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        3
+      </div> <div><div level="3" seo_title="__exit_funcs Overwrite" category_name="System Hacking" category_slug="system-hacking" description="# Topics Covered
+- Call stack and internal behavior of exit() in glibc
+- How function pointer is executed from __exit_funcs
+- Mitigation and its bypass technique for function pointers
+
+# Recommended For
+- Those interested in mitigations and attack techniques in glibc
+
+# Prerequisites Knowledge
+- Basic understanding of system hacking in Linux environment
+
+# Environment
+- x86-64 Ubuntu 22.04 64-bit (glibc 2.35)" seo_description="Learn attack technique using __exit_funcs in libc exit()." average_time="90" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object],[object Object],[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/glibc-exit-funcs-overwrite"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/glibc-exit-funcs-overwrite">__exit_funcs Overwrite (glibc 2.23+)</a></div> <div><div><span></span> <span>
+      10.0
+    </span></div> <span>(5)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/glibc-exit-funcs-overwrite">__exit_funcs Overwrite (glibc 2.23+)</a></div> <div><div><span></span> <span>
+      10.0
+    </span></div> <span>(5)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Learn attach techniques targeting __exit_funcs in exit().
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <!----> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>__exit_funcs Overwrite</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/801">
+        __exit_funcs
+      </a> <a href="https://learn.dreamhack.io/801">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] __exit_funcs Overwrite</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/802">
+        Exploit Tech: __exit_funcs Overwrite
+      </a> <a href="https://learn.dreamhack.io/802">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/2042">
+        __run_exit_handlers
+      </a> <a href="/wargame/challenges/2042">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        4
+      </div> <div><div level="4" seo_title="tls_dtor_list Overwrite" category_name="System Hacking" category_slug="system-hacking" description="# Topics Covered
+- Call stack and internal behavior of exit() in glibc
+- How function pointer is executed from tls_dtor_list
+- Mitigation and its bypass technique for function pointers
+
+# Recommended For
+- Those interested in mitigations and attack techniques in glibc
+
+# Prerequisites Knowledge
+- Basic understanding of system hacking in Linux environment
+
+# Environment
+- x86-64 Ubuntu 22.04 64-bit (glibc 2.35)" seo_description="Learn attack technique using tls_dtor_list in libc exit()." average_time="90" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object],[object Object],[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/glibc-tls-dtor-list-overwrite"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/glibc-tls-dtor-list-overwrite">tls_dtor_list Overwrite (glibc 2.23+)</a></div> <div><div><span></span> <span>
+      10.0
+    </span></div> <span>(3)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/glibc-tls-dtor-list-overwrite">tls_dtor_list Overwrite (glibc 2.23+)</a></div> <div><div><span></span> <span>
+      10.0
+    </span></div> <span>(3)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Learn attach techniques targeting tls_dtor_list in exit().
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <!----> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>tls_dtor_list</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/803">
+        tls_dtor_list
+      </a> <a href="https://learn.dreamhack.io/803">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] tls_dtor_list</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/804">
+        Exploit Tech: tls_dtor_list Overwrite
+      </a> <a href="https://learn.dreamhack.io/804">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/2043">
+        __call_tls_dtors
+      </a> <a href="/wargame/challenges/2043">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        5
+      </div> <div><div level="5" seo_title="File Stream Oriented Programming (FSOP)" category_name="System Hacking" category_slug="system-hacking" description="# Topics Covered
+- Mitigations and their bypass techniques in _IO_FILE
+- Understanding FSOP via libc code analysis
+- Applications of FSOP
+
+# Recommended For
+- Those interested in mitigations and attack techniques in glibc
+
+# Prerequisites Knowledge
+- Basic understanding of system hacking in Linux environment
+
+# Environment
+- x86-64 Ubuntu 22.04 64-bit (glibc 2.35)" seo_description="Learn File Stream Oriented Programming (FSOP) technique." average_time="210" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object],[object Object]" dreamhack_tags="[object Object],[object Object],[object Object],[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/glibc-fsop"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/glibc-fsop">File Stream Oriented Programming (FSOP) (glibc 2.23+)</a></div> <div><div><span></span> <span>
+      10.0
+    </span></div> <span>(4)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/glibc-fsop">File Stream Oriented Programming (FSOP) (glibc 2.23+)</a></div> <div><div><span></span> <span>
+      10.0
+    </span></div> <span>(4)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Learn mechanisms and applications of File Stream Oriented Programming (FSOP) technique.
+      </div> <div><div><span></span> <span>5 courses</span> <span>5</span></div> <!----> <!----> <div><span></span> <span>2 challenges</span> <span>2</span></div></div></div></div></div> <div><div></div> <div><div><div><div>File Stream Oriented Programming (FSOP)</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/805">
+        Background: _IO_FILE Structure
+      </a> <a href="https://learn.dreamhack.io/805">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/806">
+        _IO_FILE Arbitrary Code Execution
+      </a> <a href="https://learn.dreamhack.io/806">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/807">
+        FSOP via _IO_cleanup()
+      </a> <a href="https://learn.dreamhack.io/807">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] FSOP Tutorial</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/808">
+        Exploit Tech: FSOP Tutorial
+      </a> <a href="https://learn.dreamhack.io/808">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/2044">
+        FSOP Tutorial
+      </a> <a href="/wargame/challenges/2044">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] FSOP Adaptation</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/809">
+        Exploit Tech: FSOP Adaptation
+      </a> <a href="https://learn.dreamhack.io/809">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/2045">
+        FSOP Adaptation
+      </a> <a href="/wargame/challenges/2045">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li></ol>

@@ -1,0 +1,120 @@
+<!doctype html><meta charset="utf-8"><title>Background: JWT | Dreamhack</title><style>:root{color-scheme:light dark}
+body{font:17px/1.75 -apple-system,Segoe UI,system-ui,sans-serif;max-width:820px;margin:0 auto;
+padding:28px 22px 80px;background:#fff;color:#1f2933}
+h1{font-size:29px;margin:32px 0 14px;line-height:1.3}
+h2{font-size:23px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid #e4e8ed}
+h3{font-size:19px;margin:24px 0 10px}
+p{margin:14px 0}li{margin:6px 0}
+img{max-width:100%;height:auto;display:block;margin:20px auto;border:1px solid #e4e8ed;border-radius:6px}
+pre{background:#f6f8fa;border:1px solid #e4e8ed;border-radius:6px;padding:14px 16px;overflow-x:auto;
+font:13.5px/1.6 ui-monospace,Menlo,monospace}
+code{background:#f0f3f6;padding:2px 5px;border-radius:4px;font:13.5px ui-monospace,Menlo,monospace}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}
+th,td{border:1px solid #e4e8ed;padding:8px 11px;text-align:left}th{background:#f6f8fa}
+blockquote{margin:18px 0;padding:6px 18px;border-left:4px solid #c9d3de;color:#5b6773}
+a{color:#2563eb}
+@media(prefers-color-scheme:dark){body{background:#0f1419;color:#d7dde4}
+h2{border-color:#232b33}img{border-color:#232b33}pre{background:#161b22;border-color:#232b33}
+code{background:#1c232b}th,td{border-color:#232b33}th{background:#161b22}
+blockquote{border-color:#2f3a45;color:#9aa6b2}a{color:#7dd3fc}}</style><h1>Background: JWT | Dreamhack</h1>
+<h1>
+        Background: JWT
+      </h1>
+<h1>Intro</h1>
+<p>In the <strong>previous lecture</strong>, we learned about <strong>symmetric key signatures</strong> and <strong>asymmetric key signatures</strong>, which are signing techniques for guaranteeing the integrity of tokens.
+In <strong>this lecture</strong>, we will look at the structure of JWT, a widely used token format, and learn how to create and verify tokens in the JWT format ourselves.</p>
+<h1>JWT Structure</h1>
+<p>The primitive token we built in the <strong>previous lecture</strong> has the <code>data.signature</code> structure shown <strong>below</strong>.</p>
+<table><tr><td></td> <td>{"username": "guest", "role": "user"}.faaa6f9f86eab3d45dfafe7812e2be64df3f24bce516588240078000295aebc7</td></tr></table>
+
+<p>However, an actual JWT has the <code>header.payload.signature</code> structure. In JWT, the part corresponding to the data in the earlier token is specifically called the <strong>payload</strong>, and a <strong>header</strong> is added to it.
+The header consists of JSON data such as <code>{"alg":"HS256","typ":"JWT"}</code> and contains information such as the signing method, providing the additional information the service later needs to verify the token.
+Because the header, which must also be protected against tampering, has been added to the data of the original primitive token, the signature is calculated over <code>header.payload</code> so that it covers the header as well.</p>
+<p>Attaching a header to the earlier token and recalculating the signature gives the result shown <strong>below</strong>.</p>
+<table><tr><td></td> <td>{"alg":"HS256","typ":"JWT"}.{"username": "guest", "role": "user"}.87576265085cb313a63ca80f477817c643263b0722aaa428ba7851d5e0d8188d</td></tr></table>
+
+<p>However, the header and payload in this result are in JSON form containing various special characters, so they are difficult to use on the internet. Therefore, the header and payload are encoded with base64url.</p>
+<p>The token issued after encoding the header and payload <strong>above</strong> with base64url is shown <strong>below</strong>.
+The signature is recalculated over the encoded header and payload, and the result is also encoded with base64url and included in the token.
+As a result, the signature part differs from that of the earlier token.</p>
+<table><tr><td></td> <td>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ICJndWVzdCIsICJyb2xlIjogInVzZXIifQ.8popDECEd89XgcCu2fIRzqzS0iG0upBX1s567Q5EYQk</td></tr></table>
+
+<p>The token above is divided into the header, payload, and signature by <code>.</code>. The separator <code>.</code> is not among the characters used by base64url, which are <code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>-</code>, and <code>_</code>, so the token can always be split into three pieces at <code>.</code>.</p>
+<blockquote><div><div><p>💡 <strong>base64url</strong> is not encryption. It is an <strong>encoding</strong> method that represents data using only characters that are safe to put in a URL, and anyone can decode it to see the original content. For this reason, sensitive values such as passwords or internal API keys must not be placed in a token.</p></div></div></blockquote>
+<h2>Header</h2>
+<p>An example of a header is shown <strong>below</strong>.</p>
+<table><tr><td></td> <td>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</td></tr></table>
+
+<p>This string is base64url-encoded JSON, so decoding it accordingly reveals its contents.
+After activating the virtual environment created in the <strong>previous lecture</strong>, you can decode it yourself as shown <strong>below</strong>.</p>
+<table><tr><td></td> <td>(.venv) user@dreamhack:~$ python3</td></tr><tr><td></td> <td>&gt;&gt;&gt; import <span>base64</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; header = <span>"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; <span>print</span>(base64.urlsafe_b64decode(header + <span>"="</span> * (-len(header) % 4)).decode())</td></tr><tr><td></td> <td>{<span>"alg"</span>:<span>"HS256"</span>,<span>"typ"</span>:<span>"JWT"</span>}</td></tr></table>
+
+<blockquote><div><div><p>💡 Base64-based encodings pad the output with <code>=</code> so that its length is a multiple of 4, but JWT strips this <code>=</code> padding. Therefore, when decoding manually with the standard library, you must add <code>=</code> back so that the total length is a multiple of 4.</p></div></div></blockquote>
+<p><code>alg</code> indicates the algorithm used for the JWT signature, and the service refers to this value to verify the signature.</p>
+<p><code>typ</code> is an optional item indicating the token type, and in JWT it is usually set to <code>JWT</code>.</p>
+<p><code>alg</code> and <code>typ</code> are examples of the items that make up the header, which are called <strong>header parameters</strong>. Other parameters, such as the key identifier <code>kid</code>, can also be added as needed.</p>
+<p>For example, when asymmetric key signatures such as RS256 are used, the verifying service needs to know the public key. For such cases, JWT defines header parameters for delivering the public key and selecting the key to verify with. Common key-related header parameters are shown <strong>below</strong>.</p>
+<table><tbody><tr><th ac:local-id="5eea59b12d10"><div><div><p><strong>Header Parameter</strong></p></div></div></th><th ac:local-id="755c11e67d02"><div><div><p><strong>Role</strong></p></div></div></th></tr><tr><td ac:local-id="2b63c9f867e6"><div><div><p><code>jwk</code></p></div></div></td><td ac:local-id="451d05eca471"><div><div><p>Includes the public key directly in the token header</p></div></div></td></tr><tr><td ac:local-id="a22802f017ff"><div><div><p><code>jku</code></p></div></div></td><td ac:local-id="23e21794681c"><div><div><p>Points to a URL containing a list of public keys</p></div></div></td></tr><tr><td ac:local-id="e03cf1d910ab"><div><div><p><code>x5u</code></p></div></div></td><td ac:local-id="aa9ce1560823"><div><div><p>Points to a URL containing a certificate chain</p></div></div></td></tr><tr><td ac:local-id="69a60594d3a3"><div><div><p><code>kid</code></p></div></div></td><td ac:local-id="936c119b6167"><div><div><p>Specifies by name which of several keys to verify with</p></div></div></td></tr></tbody></table>
+<h2>Payload</h2>
+<p>The data in the <strong>previous lecture</strong> contained only fields whose names were chosen freely by the service, such as <code>username</code> and <code>role</code>.
+Adding <code>sub</code>, whose name and meaning are defined by the JWT specification, gives the result shown <strong>below</strong>.
+From here on in <strong>this lecture</strong>, we will use this payload as an example.</p>
+<table><tr><td></td> <td><span>{</span><span>"sub"</span><span>:</span><span>"1"</span><span>,</span><span>"username"</span><span>:</span><span>"guest"</span><span>,</span><span>"role"</span><span>:</span><span>"user"</span><span>}</span></td></tr></table>
+
+<p>As shown above, the information the service puts in the token for its own use is stored in the payload.
+Each item in the payload is called a <strong>claim</strong>.
+In particular, <code>sub</code> (subject) refers to the entity the token is about, and usually holds information for identifying the user.
+<code>username</code> and <code>role</code> are not part of the JWT specification; they are information added by the service as needed.</p>
+<h3>Registered Claims</h3>
+<p>RFC 7519, the JWT specification, defines seven <strong>registered claims</strong> for general use across different environments, along with the meaning of each claim.</p>
+<p>All of them are optional, and the remaining six, other than <code>sub</code> covered earlier, are shown <strong>below</strong>.</p>
+<table><tbody><tr><th ac:local-id="ac54100acd34"><div><div><p><strong>Name</strong></p></div></div></th><th ac:local-id="10479552ba47"><div><div><p><strong>Meaning</strong></p></div></div></th></tr><tr><td ac:local-id="9bb1940a6009"><div><div><p><code>iss</code> (issuer)</p></div></div></td><td ac:local-id="2bf54a67c843"><div><div><p>Entity that issued the token</p></div></div></td></tr><tr><td ac:local-id="56045a12e897"><div><div><p><code>aud</code> (audience)</p></div></div></td><td ac:local-id="855437db2224"><div><div><p>Intended recipient of the token</p></div></div></td></tr><tr><td ac:local-id="9fa0baffddc3"><div><div><p><code>exp</code> (expiration time)</p></div></div></td><td ac:local-id="02784b887859"><div><div><p>Time the token expires</p></div></div></td></tr><tr><td ac:local-id="f9d194facb11"><div><div><p><code>nbf</code> (not before)</p></div></div></td><td ac:local-id="757d2432aa00"><div><div><p>Time the token becomes valid</p></div></div></td></tr><tr><td ac:local-id="7d06ae2aa42b"><div><div><p><code>iat</code> (issued at)</p></div></div></td><td ac:local-id="a33eabc3f0a0"><div><div><p>Time the token was issued</p></div></div></td></tr><tr><td ac:local-id="f0ee9f41146c"><div><div><p><code>jti</code> (JWT ID)</p></div></div></td><td ac:local-id="dc67f707cb85"><div><div><p>Unique identifier of the token</p></div></div></td></tr></tbody></table>
+<h4>Format of Time Claims</h4>
+<p>Of the registered claims, the three claims <code>exp</code>, <code>nbf</code>, and <code>iat</code> hold time-related information and use the <strong>NumericDate</strong> format, an integer representing the number of seconds elapsed since January 1, 1970 UTC.
+<strong>Below</strong> is an example of a payload containing claims in the NumericDate format.</p>
+<table><tr><td></td> <td><span>{</span><span>"sub"</span><span>:</span><span>"1"</span><span>,</span><span>"iat"</span><span>:</span><span>1788166800</span><span>,</span><span>"exp"</span><span>:</span><span>1788167700</span><span>}</span></td></tr></table>
+
+<p><code>1788166800</code> means August 31, 2026, 09:00:00 (UTC), and <code>1788167700</code> means the time 900 seconds after that.</p>
+<h2>Signature</h2>
+<p>The signature, the last part of a JWT, is generated by joining the base64url-encoded header and payload with a period (<code>.</code>) and applying the algorithm indicated by <code>alg</code> to the resulting string.</p>
+<p>For example, the signature is calculated with the HS256 algorithm as shown <strong>below</strong>.</p>
+<table><tr><td></td> <td>signature = base64url(HMAC-SHA256(secret, base64url(header) + "." + base64url(payload)))</td></tr></table>
+
+<p>Therefore, if any value in either the header or the payload changes, the signature no longer matches and the service rejects the token.</p>
+<h1>JOSE, JWS, JWE, JWT</h1>
+<p>JWT is closely related to the <strong>JOSE (JSON Object Signing and Encryption)</strong> set of specifications.</p>
+<p>JOSE is the collective name for several standards that define the <strong>signing, encryption, key representation formats, algorithm names</strong>, and other elements needed to exchange JSON-based data securely.</p>
+<p>Commonly used specifications that belong to JOSE are shown <strong>below</strong>.</p>
+<table><tbody><tr><th ac:local-id="6b79d795c44d"><div><div><p><strong>Name</strong></p></div></div></th><th ac:local-id="532831e582bd"><div><div><p><strong>Role</strong></p></div></div></th></tr><tr><td ac:local-id="37fd71c942f7"><div><div><p><strong>JWS (JSON Web Signature)</strong></p></div></div></td><td ac:local-id="994182206733"><div><div><p><strong>Signs</strong> data. The content is exposed, and only tampering is prevented</p></div></div></td></tr><tr><td ac:local-id="8020c9bc8dc3"><div><div><p><strong>JWE (JSON Web Encryption)</strong></p></div></div></td><td ac:local-id="40f8281c62f3"><div><div><p><strong>Encrypts</strong> data. The content itself is hidden</p></div></div></td></tr><tr><td ac:local-id="ae8215bfc412"><div><div><p><strong>JWK (JSON Web Key)</strong></p></div></div></td><td ac:local-id="5c740efad345"><div><div><p>Format for representing keys in JSON</p></div></div></td></tr><tr><td ac:local-id="8f4d6334fe81"><div><div><p><strong>JWA (JSON Web Algorithms)</strong></p></div></div></td><td ac:local-id="1f61df010380"><div><div><p>Defines algorithm names such as <code>HS256</code> and <code>RS256</code></p></div></div></td></tr></tbody></table>
+<p>JWT itself is a format for representing and transmitting claims in JSON form, and when signing or encryption actually takes place in a JWT, JOSE specifications such as JWS and JWE are used.</p>
+<p>The <code>.</code>-separated JWT that we commonly see on the web is a <strong>JWS</strong>, whose content is only signed and can be read by anyone.</p>
+<blockquote><div><div><p>💡 A JWE consists of five <code>.</code>-separated elements, and its content is actually encrypted. <strong>This Unit</strong> <strong>focuses on JWS</strong>, which is commonly used in web services. From here on, "JWT" refers to JWS, a signed token.</p></div></div></blockquote>
+<h1>Creating Your Own JWT</h1>
+<p>Now that we have looked at the structure of JWT, we will use the <strong>example below</strong> to create and verify a JWT ourselves.</p>
+<table><tr><td></td> <td>(.venv) user@dreamhack:~$ python3</td></tr><tr><td></td> <td>&gt;&gt;&gt; import <span>base64</span>, json, hmac, hashlib</td></tr><tr><td></td> <td>&gt;&gt;&gt; def base64url(raw):</td></tr><tr><td></td> <td>...     <span>return</span> base64.urlsafe_b64encode(raw).rstrip(b<span>"="</span>).decode()</td></tr><tr><td></td> <td>...</td></tr><tr><td></td> <td>&gt;&gt;&gt; def base64url_json(data):</td></tr><tr><td></td> <td>...     <span>return</span> base64url(json.dumps(data, separators=(<span>","</span>, <span>":"</span>)).encode())</td></tr><tr><td></td> <td>...</td></tr><tr><td></td> <td>&gt;&gt;&gt; secret = b<span>"dreamhack-jwt-example-secret-key"</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; header = base64url_json({<span>"alg"</span>: <span>"HS256"</span>, <span>"typ"</span>: <span>"JWT"</span>})</td></tr><tr><td></td> <td>&gt;&gt;&gt; payload = base64url_json({<span>"sub"</span>: <span>"1"</span>, <span>"username"</span>: <span>"guest"</span>, <span>"role"</span>: <span>"user"</span>})</td></tr><tr><td></td> <td>&gt;&gt;&gt; signature = base64url(hmac.new(secret, f<span>"{header}.{payload}"</span>.encode(), hashlib.sha256).digest())</td></tr><tr><td></td> <td>&gt;&gt;&gt; token = f<span>"{header}.{payload}.{signature}"</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; token</td></tr><tr><td></td> <td><span>'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidXNlcm5hbWUiOiJndWVzdCIsInJvbGUiOiJ1c2VyIn0.MxOsJyID-a7DIsvS9qf_HMlnlXRtzoHVWdufJ0zgjVs'</span></td></tr></table>
+
+<p>The service recalculates the signature using the header and payload and compares it with the token's signature to see whether they match.</p>
+<table><tr><td></td> <td>&gt;&gt;&gt; def verify(token):</td></tr><tr><td></td> <td>...     header, payload, signature = token.split(<span>"."</span>)</td></tr><tr><td></td> <td>...     expected = base64url(hmac.new(secret, f<span>"{header}.{payload}"</span>.encode(), hashlib.sha256).digest())</td></tr><tr><td></td> <td>...     <span>return</span> hmac.compare_digest(signature, expected)</td></tr><tr><td></td> <td>...</td></tr><tr><td></td> <td>&gt;&gt;&gt; verify(token)</td></tr><tr><td></td> <td>True</td></tr></table>
+
+<h2>Token Tampering</h2>
+<p>Suppose an attacker sends a token in which the <code>role</code> in the payload has been changed to <code>admin</code> while the signature is left unchanged, as shown <strong>below</strong>.</p>
+<table><tr><td></td> <td>&gt;&gt;&gt; tampered_payload = base64url_json({<span>"sub"</span>: <span>"1"</span>, <span>"username"</span>: <span>"guest"</span>, <span>"role"</span>: <span>"admin"</span>})</td></tr><tr><td></td> <td>&gt;&gt;&gt; tampered = f<span>"{header}.{tampered_payload}.{signature}"</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; verify(tampered)</td></tr><tr><td></td> <td>False</td></tr></table>
+
+<p>Because the signature is generated from the header and payload, verification fails if either of them is changed, and this makes it possible to check whether the content has been tampered with after the token was issued.</p>
+<h1>Token Validity Period</h1>
+<p>Let's take a closer look at the claims related to the validity period.
+<strong>Below</strong> is example code that creates a token whose validity period has passed and then performs signature verification and an expiration check.</p>
+<table><tr><td></td> <td>&gt;&gt;&gt; import <span>time</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; def base64url_decode(data):</td></tr><tr><td></td> <td>...     <span>return</span> base64.urlsafe_b64decode(data + <span>"="</span> * (-len(data) % 4))</td></tr><tr><td></td> <td>...</td></tr><tr><td></td> <td>&gt;&gt;&gt; now = int(time.time())</td></tr><tr><td></td> <td>&gt;&gt;&gt; expired_payload = base64url_json({<span>"sub"</span>: <span>"1"</span>, <span>"username"</span>: <span>"guest"</span>, <span>"iat"</span>: now - 4500, <span>"exp"</span>: now - 3600})</td></tr><tr><td></td> <td>&gt;&gt;&gt; expired_signature = base64url(hmac.new(secret, f<span>"{header}.{expired_payload}"</span>.encode(), hashlib.sha256).digest())</td></tr><tr><td></td> <td>&gt;&gt;&gt; expired = f<span>"{header}.{expired_payload}.{expired_signature}"</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; def not_expired(token):</td></tr><tr><td></td> <td>...     payload = json.loads(base64url_decode(token.split(<span>"."</span>)[1]))</td></tr><tr><td></td> <td>...     <span>return</span> <span>"exp"</span> <span>in</span> payload and payload[<span>"exp"</span>] &gt; time.time()</td></tr><tr><td></td> <td>...</td></tr><tr><td></td> <td>&gt;&gt;&gt; verify(expired)</td></tr><tr><td></td> <td>True</td></tr><tr><td></td> <td>&gt;&gt;&gt; not_expired(expired)</td></tr><tr><td></td> <td>False</td></tr></table>
+
+<p>This token passes signature verification, but it has already expired.
+As shown here, signature verification only determines whether the token has been tampered with, and whether the token has expired must be checked separately after signature verification.
+Likewise, claims such as <code>aud</code>, which specifies the intended recipient of the token, and <code>iss</code>, which indicates the issuer, also require a separate validation step after signature verification.</p>
+<p>A JWT is difficult to invalidate before it expires unless the server maintains a separate revocation list. Therefore, it is a good idea to set <code>exp</code> so that tokens are valid for only a short time, reducing the window in which a leaked token can be abused.</p>
+<h1>Outro</h1>
+<p>In <strong>this lecture</strong>, we examined the structure of JWT and created and verified a JWT ourselves.
+We also looked at the claims contained in the payload and the validity period set by <code>exp</code>.</p>
+<h2>Summary</h2>
+<table><tbody><tr><th ac:local-id="1f4a1d0b62ff"><div><div><p><strong>Concept</strong></p></div></div></th><th ac:local-id="359b45a27753"><div><div><p><strong>Key Point</strong></p></div></div></th></tr><tr><td ac:local-id="cba5dbcf2265"><div><div><p>Header</p></div></div></td><td ac:local-id="2bfa48b2925f"><div><div><p>Part of the JWT that holds the information needed to process the token</p></div></div></td></tr><tr><td ac:local-id="7322f7cc5fa3"><div><div><p>Header parameter</p></div></div></td><td ac:local-id="5fa87a7d68ed"><div><div><p>Each value contained in the header. Besides <code>alg</code> and <code>typ</code>, some, such as <code>jwk</code> and <code>kid</code>, specify the verification key</p></div></div></td></tr><tr><td ac:local-id="89d4d6973163"><div><div><p>Payload</p></div></div></td><td ac:local-id="b9fc0387dfa0"><div><div><p>Set of claims. Because it is base64url-encoded information, <strong>anyone can read it</strong></p></div></div></td></tr><tr><td ac:local-id="55471943ffd9"><div><div><p>JWS / JWE</p></div></div></td><td ac:local-id="4527f5171ef2"><div><div><p>Specifications for signing and encryption, respectively. JWTs used on the web usually follow the JWS specification</p></div></div></td></tr><tr><td ac:local-id="489197854dd9"><div><div><p>Registered claim</p></div></div></td><td ac:local-id="d66c7c117e72"><div><div><p>Special claims defined by the JWT specification, such as <code>iat</code> and <code>exp</code>. Time claims hold integer values in seconds</p></div></div></td></tr><tr><td ac:local-id="72a8a6291a70"><div><div><p><code>exp</code></p></div></div></td><td ac:local-id="038d9177c2f5"><div><div><p>Validity period of the token. Checked separately from the signature. A mechanism to compensate for the fact that tokens are difficult to invalidate</p></div></div></td></tr><tr><td ac:local-id="b007287be810"><div><div><p>Signature</p></div></div></td><td ac:local-id="d14a875ddade"><div><div><p>Value that cryptographically guarantees integrity</p></div></div></td></tr></tbody></table>
+<p>In the next lecture, we will look at libraries for handling JWTs and examine attacks targeting JWTs.</p>
+<figure><div><img src="https://dreamhack-lecture.s3.amazonaws.com/media/6d9878f299e22969ba69959d8128be6a4f92a2a0bfab782bebc9cbc7e3c87980.png"><figcaption>@92613</figcaption></div></figure>

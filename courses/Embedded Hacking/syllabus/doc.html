@@ -1,0 +1,356 @@
+<!doctype html><meta charset="utf-8"><title>Embedded Hacking | Learn | Dreamhack</title><style>:root{color-scheme:light dark}
+body{font:17px/1.75 -apple-system,Segoe UI,system-ui,sans-serif;max-width:820px;margin:0 auto;
+padding:28px 22px 80px;background:#fff;color:#1f2933}
+h1{font-size:29px;margin:32px 0 14px;line-height:1.3}
+h2{font-size:23px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid #e4e8ed}
+h3{font-size:19px;margin:24px 0 10px}
+p{margin:14px 0}li{margin:6px 0}
+img{max-width:100%;height:auto;display:block;margin:20px auto;border:1px solid #e4e8ed;border-radius:6px}
+pre{background:#f6f8fa;border:1px solid #e4e8ed;border-radius:6px;padding:14px 16px;overflow-x:auto;
+font:13.5px/1.6 ui-monospace,Menlo,monospace}
+code{background:#f0f3f6;padding:2px 5px;border-radius:4px;font:13.5px ui-monospace,Menlo,monospace}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}
+th,td{border:1px solid #e4e8ed;padding:8px 11px;text-align:left}th{background:#f6f8fa}
+blockquote{margin:18px 0;padding:6px 18px;border-left:4px solid #c9d3de;color:#5b6773}
+a{color:#2563eb}
+@media(prefers-color-scheme:dark){body{background:#0f1419;color:#d7dde4}
+h2{border-color:#232b33}img{border-color:#232b33}pre{background:#161b22;border-color:#232b33}
+code{background:#1c232b}th,td{border-color:#232b33}th{background:#161b22}
+blockquote{border-color:#2f3a45;color:#9aa6b2}a{color:#7dd3fc}}</style><h1>Embedded Hacking | Learn | Dreamhack</h1>
+<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyNiIgdmlld0JveD0iMCAwIDQwMCAyMjYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxtYXNrIGlkPSJtYXNrMF8yNzA4XzE4NjYiIHN0eWxlPSJtYXNrLXR5cGU6bHVtaW5hbmNlIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyNiI+CjxwYXRoIGQ9Ik00MDAgMEgwVjIyNkg0MDBWMFoiIGZpbGw9IndoaXRlIi8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8yNzA4XzE4NjYpIj4KPHBhdGggZD0iTTQwMCAwSDBWMjI2SDQwMFYwWiIgZmlsbD0iI0ZERUVFRSIvPgo8cGF0aCBkPSJNMzExLjkgMjY3LjNIMS40ODk5OUw2OS44NCA2NS43SDM3Ny4yNkwzMTEuOSAyNjcuM1oiIHN0cm9rZT0iI0ZGOUM5QyIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+CjxwYXRoIGQ9Ik0xMzEuNTYgMTUwLjdILTcxLjAzTC0yNi40MiAxOS4xM0gxNzQuMTdMMTMxLjU2IDE1MC43WiIgc3Ryb2tlPSIjRkY5QzlDIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz4KPHBhdGggZD0iTTQxNC44OSAxOTUuNjFIMjA5LjI2TDI2MS41NCAzNS4yN0g0NjUuMTRMNDE0Ljg5IDE5NS42MVoiIHN0cm9rZT0iI0ZGOUM5QyIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+CjwvZz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzI3MDhfMTg2NikiPgo8cGF0aCBkPSJNMzI4IDBWNDYuNDE2NVY2MEwzNTIuMjkxIDQ2LjQxNjVMMzc2IDYwVjQ2LjQxNjVWMEgzMjhaIiBmaWxsPSIjRkY2NjY2Ii8+CjxwYXRoIGQ9Ik0zNjMuMjQgMzEuNjU1N0gzNDIuODY3TDM0Ny4zODcgMTcuODY3NEgzNjcuNzZMMzYzLjI0IDMxLjY1NTdaIiBmaWxsPSIjREIzNjM2Ii8+CjxwYXRoIGQ9Ik0zNTguMzczIDI2Ljc4ODNIMzM4TDM0Mi41MiAxM0gzNjIuODkzTDM1OC4zNzMgMjYuNzg4M1oiIGZpbGw9IndoaXRlIi8+CjwvZz4KPHBhdGggZD0iTTI3LjA5MzggNTRWMzAuMTI4OUg0My44MjgxVjMzLjQ4NjNIMzAuNzg1MlY0MC4wNjA1SDQxLjk4MjRWNDMuNDE4SDMwLjc4NTJWNTAuNjQyNkg0NC4xOTczVjU0SDI3LjA5MzhaTTQ3LjY3ODQgNTRWMzcuMTI1SDUxLjE3NjVWMzkuMjUyQzUxLjcyMTQgMzguMzkwNiA1My4zMjEgMzYuNzczNCA1Ni4yOTE3IDM2Ljc3MzRDNTkuMTkyMSAzNi43NzM0IDYxLjIzMTIgMzcuOTY4OCA2Mi4zMDM0IDM5LjkxOTlDNjMuMzIzIDM4LjI2NzYgNjUuNDMyMyAzNi43NzM0IDY4LjMzMjcgMzYuNzczNEM3Mi44MzI3IDM2Ljc3MzQgNzUuMjU4NSAzOS42NTYyIDc1LjI1ODUgNDMuNzUyVjU0SDcxLjc2MDVWNDQuNDkwMkM3MS43NjA1IDQxLjY5NTMgNzAuMjY2MyA0MC4wNzgxIDY3Ljc4NzggNDAuMDc4MUM2NS4zMjY5IDQwLjA3ODEgNjMuMzA1NCA0MS42MjUgNjMuMjE3NSA0NC4yNzkzVjU0SDU5LjcxOTVWNDQuNDkwMkM1OS43MTk1IDQxLjY5NTMgNTguMjI1MyA0MC4wNzgxIDU1Ljc0NjggNDAuMDc4MUM1My4yMzMxIDQwLjA3ODEgNTEuMTc2NSA0MS42OTUzIDUxLjE3NjUgNDQuNDkwMlY1NEg0Ny42Nzg0Wk03OS42NTM4IDU0VjI5LjI1SDgzLjEzNDJWMzkuNDI3N0M4NC4zODIzIDM3LjgyODEgODYuMjgwNyAzNi43NzM0IDg5LjE0NTkgMzYuNzczNEM5My45NDQ4IDM2Ljc3MzQgOTcuNjE4NiA0MC4yODkxIDk3LjYxODYgNDUuNDc0NkM5Ny42MTg2IDUwLjY2MDIgOTMuOTQ0OCA1NC4zNTE2IDg5LjE0NTkgNTQuMzUxNkM4Ni4yODA3IDU0LjM1MTYgODQuMzgyMyA1My4yOTY5IDgzLjEzNDIgNTEuNjk3M1Y1NEg3OS42NTM4Wk04My4xNTE4IDQ1LjQ3NDZDODMuMTUxOCA0OC41ODU5IDg1LjQ3MjEgNTEuMjIyNyA4OC43MjQxIDUxLjIyMjdDOTEuOTc2IDUxLjIyMjcgOTQuMTM4MSA0OC41ODU5IDk0LjEzODEgNDUuNDc0NkM5NC4xMzgxIDQyLjM2MzMgOTEuOTc2IDM5LjkwMjMgODguNzI0MSAzOS45MDIzQzg1LjQ4OTcgMzkuOTAyMyA4My4xNTE4IDQyLjM2MzMgODMuMTUxOCA0NS40NzQ2Wk05OS44MTY2IDQ1LjU4MDFDOTkuODE2NiA0MC41NTI3IDEwMy40MiAzNi43NzM0IDEwOC41MzUgMzYuNzczNEMxMTMuNDU3IDM2Ljc3MzQgMTE2LjY1NiA0MC40Mjk3IDExNi42NTYgNDQuOTQ3M0MxMTYuNjU2IDQ1LjQ3NDYgMTE2LjYyMSA0Ni4wMTk1IDExNi41MTYgNDYuNTY0NUgxMDMuNDJDMTAzLjU3OCA0OS4wOTU3IDEwNS43NCA1MS4wODIgMTA4LjY1OCA1MS4wODJDMTEwLjc2OCA1MS4wODIgMTEyLjQ1NSA1MC4xODU1IDExMy43MjEgNDguMTk5MkwxMTYuMjg3IDUwLjA2MjVDMTE0LjcyMyA1Mi44NzUgMTExLjY0NyA1NC4zNTE2IDEwOC42NTggNTQuMzUxNkMxMDMuNTYxIDU0LjM1MTYgOTkuODE2NiA1MC41ODk4IDk5LjgxNjYgNDUuNTgwMVpNMTAzLjUwOCA0My45NjI5SDExMy4xMjNDMTEyLjkxMiA0MS41ODk4IDExMC45MjYgMzkuOTE5OSAxMDguNSAzOS45MTk5QzEwNS45MTYgMzkuOTE5OSAxMDMuOTQ3IDQxLjU4OTggMTAzLjUwOCA0My45NjI5Wk0xMTguODcyIDQ1LjQ3NDZDMTE4Ljg3MiA0MC4yODkxIDEyMi41NDYgMzYuNzczNCAxMjcuMzQ1IDM2Ljc3MzRDMTMwLjIxIDM2Ljc3MzQgMTMyLjEwOCAzNy44MjgxIDEzMy4zNTYgMzkuNDI3N1YyOS4yNUgxMzYuODM3VjU0SDEzMy4zNTZWNTEuNjk3M0MxMzIuMTA4IDUzLjI5NjkgMTMwLjIxIDU0LjM1MTYgMTI3LjM0NSA1NC4zNTE2QzEyMi41NDYgNTQuMzUxNiAxMTguODcyIDUwLjY2MDIgMTE4Ljg3MiA0NS40NzQ2Wk0xMjcuNzY2IDM5LjkwMjNDMTI0LjUxNSAzOS45MDIzIDEyMi4zNTIgNDIuMzYzMyAxMjIuMzUyIDQ1LjQ3NDZDMTIyLjM1MiA0OC41ODU5IDEyNC41MTUgNTEuMjIyNyAxMjcuNzY2IDUxLjIyMjdDMTMxLjAxOCA1MS4yMjI3IDEzMy4zMzkgNDguNTg1OSAxMzMuMzM5IDQ1LjQ3NDZDMTMzLjMzOSA0Mi4zNjMzIDEzMS4wMDEgMzkuOTAyMyAxMjcuNzY2IDM5LjkwMjNaTTE0MC4yNjUgNDUuNDc0NkMxNDAuMjY1IDQwLjI4OTEgMTQzLjkzOSAzNi43NzM0IDE0OC43MzggMzYuNzczNEMxNTEuNjAzIDM2Ljc3MzQgMTUzLjUwMiAzNy44MjgxIDE1NC43NSAzOS40Mjc3VjI5LjI1SDE1OC4yM1Y1NEgxNTQuNzVWNTEuNjk3M0MxNTMuNTAyIDUzLjI5NjkgMTUxLjYwMyA1NC4zNTE2IDE0OC43MzggNTQuMzUxNkMxNDMuOTM5IDU0LjM1MTYgMTQwLjI2NSA1MC42NjAyIDE0MC4yNjUgNDUuNDc0NlpNMTQ5LjE2IDM5LjkwMjNDMTQ1LjkwOCAzOS45MDIzIDE0My43NDYgNDIuMzYzMyAxNDMuNzQ2IDQ1LjQ3NDZDMTQzLjc0NiA0OC41ODU5IDE0NS45MDggNTEuMjIyNyAxNDkuMTYgNTEuMjIyN0MxNTIuNDEyIDUxLjIyMjcgMTU0LjczMiA0OC41ODU5IDE1NC43MzIgNDUuNDc0NkMxNTQuNzMyIDQyLjM2MzMgMTUyLjM5NCAzOS45MDIzIDE0OS4xNiAzOS45MDIzWk0xNjEuNjQxIDQ1LjU4MDFDMTYxLjY0MSA0MC41NTI3IDE2NS4yNDQgMzYuNzczNCAxNzAuMzYgMzYuNzczNEMxNzUuMjgyIDM2Ljc3MzQgMTc4LjQ4MSA0MC40Mjk3IDE3OC40ODEgNDQuOTQ3M0MxNzguNDgxIDQ1LjQ3NDYgMTc4LjQ0NiA0Ni4wMTk1IDE3OC4zNCA0Ni41NjQ1SDE2NS4yNDRDMTY1LjQwMyA0OS4wOTU3IDE2Ny41NjUgNTEuMDgyIDE3MC40ODMgNTEuMDgyQzE3Mi41OTIgNTEuMDgyIDE3NC4yOCA1MC4xODU1IDE3NS41NDUgNDguMTk5MkwxNzguMTEyIDUwLjA2MjVDMTc2LjU0NyA1Mi44NzUgMTczLjQ3MSA1NC4zNTE2IDE3MC40ODMgNTQuMzUxNkMxNjUuMzg1IDU0LjM1MTYgMTYxLjY0MSA1MC41ODk4IDE2MS42NDEgNDUuNTgwMVpNMTY1LjMzMiA0My45NjI5SDE3NC45NDhDMTc0LjczNyA0MS41ODk4IDE3Mi43NSAzOS45MTk5IDE3MC4zMjUgMzkuOTE5OUMxNjcuNzQxIDM5LjkxOTkgMTY1Ljc3MiA0MS41ODk4IDE2NS4zMzIgNDMuOTYyOVpNMTgwLjY5NiA0NS40NzQ2QzE4MC42OTYgNDAuMjg5MSAxODQuMzcgMzYuNzczNCAxODkuMTY5IDM2Ljc3MzRDMTkyLjAzNCAzNi43NzM0IDE5My45MzMgMzcuODI4MSAxOTUuMTgxIDM5LjQyNzdWMjkuMjVIMTk4LjY2MVY1NEgxOTUuMTgxVjUxLjY5NzNDMTkzLjkzMyA1My4yOTY5IDE5Mi4wMzQgNTQuMzUxNiAxODkuMTY5IDU0LjM1MTZDMTg0LjM3IDU0LjM1MTYgMTgwLjY5NiA1MC42NjAyIDE4MC42OTYgNDUuNDc0NlpNMTg5LjU5MSAzOS45MDIzQzE4Ni4zMzkgMzkuOTAyMyAxODQuMTc3IDQyLjM2MzMgMTg0LjE3NyA0NS40NzQ2QzE4NC4xNzcgNDguNTg1OSAxODYuMzM5IDUxLjIyMjcgMTg5LjU5MSA1MS4yMjI3QzE5Mi44NDMgNTEuMjIyNyAxOTUuMTYzIDQ4LjU4NTkgMTk1LjE2MyA0NS40NzQ2QzE5NS4xNjMgNDIuMzYzMyAxOTIuODI1IDM5LjkwMjMgMTg5LjU5MSAzOS45MDIzWk0yNy4wOTM4IDczLjEyODlIMzAuNzg1MlY4My4xNDg0SDQzLjcyMjdWNzMuMTI4OUg0Ny40MTQxVjk3SDQzLjcyMjdWODYuNDg4M0gzMC43ODUyVjk3SDI3LjA5MzhWNzMuMTI4OVpNNTEuMzM0NyA5Mi4yMDEyQzUxLjMzNDcgODkuMDM3MSA1NC4zNTgxIDg2Ljg1NzQgNTguNzg3OCA4Ni44NTc0QzYwLjgwOTMgODYuODU3NCA2Mi4yNjgzIDg3LjI3OTMgNjMuMDQxNyA4Ny42NDg0Vjg2LjczNDRDNjMuMDQxNyA4NC42MjUgNjEuMzM2NiA4My4wNDMgNTguNzE3NSA4My4wNDNDNTYuNjI1NyA4My4wNDMgNTQuODg1NSA4NC4yMzgzIDUzLjg4MzUgODUuMzgwOUw1MS42ODYzIDgzLjIwMTJDNTIuOTg3IDgxLjU0ODggNTUuNjk0MSA3OS43NzM0IDU4Ljc3MDIgNzkuNzczNEM2My41MTYzIDc5Ljc3MzQgNjYuNTIyMiA4Mi4zMzk4IDY2LjUyMjIgODYuNDM1NVY5N0g2My4xMTJWOTQuODIwM0M2Mi4wNzQ5IDk2LjQwMjMgNjAuMTIzOCA5Ny4zNTE2IDU3Ljg1NjIgOTcuMzUxNkM1NC4xOTk5IDk3LjM1MTYgNTEuMzM0NyA5NS41MDU5IDUxLjMzNDcgOTIuMjAxMlpNNTQuODUwMyA5Mi4wNzgxQzU0Ljg1MDMgOTMuNjA3NCA1Ni4zNzk2IDk0LjUwMzkgNTguMzY1OSA5NC41MDM5QzYxLjEwODEgOTQuNTAzOSA2My4wNDE3IDkyLjYyMyA2My4wNDE3IDkwLjMyMDNDNjIuMzIxIDg5Ljk1MTIgNjAuNzAzOCA4OS41MTE3IDU4Ljg3NTcgODkuNTExN0M1Ni42Nzg0IDg5LjUxMTcgNTQuODUwMyA5MC4yNSA1NC44NTAzIDkyLjA3ODFaTTc4LjYzNDIgOTcuMzUxNkM3My41MTkgOTcuMzUxNiA2OS42ODcgOTMuNDY2OCA2OS42ODcgODguNTQ0OUM2OS42ODcgODMuNjA1NSA3My42NzcyIDc5Ljc3MzQgNzguNzc0OCA3OS43NzM0QzgyLjA5NzEgNzkuNzczNCA4NC44NzQ1IDgxLjUxMzcgODYuNDU2NSA4NC4zOTY1TDgzLjc2NyA4Ni4yMjQ2QzgyLjcxMjMgODQuMjczNCA4MC44MTM5IDgzLjA0MyA3OC43MDQ1IDgzLjA0M0M3NS40NTI2IDgzLjA0MyA3My4yMDI2IDg1LjQ1MTIgNzMuMjAyNiA4OC41NDQ5QzczLjIwMjYgOTEuNjU2MiA3NS41MDUzIDk0LjA4MiA3OC42MzQyIDk0LjA4MkM4MC44MzE1IDk0LjA4MiA4Mi42NTk2IDkyLjkyMTkgODMuODE5OCA5MC45MThMODYuNDM4OSA5Mi43NjM3Qzg0Ljg5MiA5NS41NDEgODIuMDQ0NCA5Ny4zNTE2IDc4LjYzNDIgOTcuMzUxNlpNODkuNTE1OCA3Mi4yNUg5My4wMzE0Vjg3LjQ1NTFMMTAwLjM5NyA4MC4xMjVIMTA1LjE3OEw5Ny45MTgxIDg3LjE5MTRMMTA1LjQ1OSA5N0gxMDEuMDQ3TDk1LjM4NjkgODkuNjM0OEw5My4wMzE0IDkxLjk5MDJWOTdIODkuNTE1OFY3Mi4yNVpNMTA3LjEzIDc0LjQ2NDhDMTA3LjEzIDczLjE5OTIgMTA4LjAwOSA3Mi4zMjAzIDEwOS4yNzQgNzIuMzIwM0MxMTAuNTQgNzIuMzIwMyAxMTEuNDM2IDczLjE5OTIgMTExLjQzNiA3NC40NjQ4QzExMS40MzYgNzUuNzMwNSAxMTAuNTQgNzYuNjA5NCAxMDkuMjc0IDc2LjYwOTRDMTA4LjAwOSA3Ni42MDk0IDEwNy4xMyA3NS43MzA1IDEwNy4xMyA3NC40NjQ4Wk0xMTEuMDE1IDk3SDEwNy41MzRWODAuMTI1SDExMS4wMTVWOTdaTTExOS4xMTkgOTdIMTE1LjYzOFY4MC4xMjVIMTE5LjEzNlY4Mi4yNTJDMTE5LjY5OSA4MS4zOTA2IDEyMS4yOTggNzkuNzczNCAxMjQuMzIyIDc5Ljc3MzRDMTI4Ljk2MyA3OS43NzM0IDEzMS40MDYgODIuNjU2MiAxMzEuNDA2IDg2Ljc1MlY5N0gxMjcuOTI1Vjg3LjQ5MDJDMTI3LjkyNSA4NC42OTUzIDEyNi4zOTYgODMuMDc4MSAxMjMuNzc3IDgzLjA3ODFDMTIxLjIxMSA4My4wNzgxIDExOS4xMTkgODQuNjk1MyAxMTkuMTE5IDg3LjQ5MDJWOTdaTTE0My4xMzEgOTcuMzUxNkMxMzguMzMyIDk3LjM1MTYgMTM0LjY1OSA5My42NjAyIDEzNC42NTkgODguNDc0NkMxMzQuNjU5IDgzLjI4OTEgMTM4LjMzMiA3OS43NzM0IDE0My4xMzEgNzkuNzczNEMxNDUuOTk2IDc5Ljc3MzQgMTQ3Ljg5NSA4MC44MjgxIDE0OS4xNDMgODIuNDI3N1Y4MC4xMjVIMTUyLjYyM1Y5NS42ODE2QzE1Mi42MjMgMTAwLjk5IDE0OS4wMiAxMDQuMzgzIDE0My4zNDIgMTA0LjM4M0MxNDAuMjQ4IDEwNC4zODMgMTM3LjM4MyAxMDMuMDgyIDEzNS40NSAxMDAuNzYyTDEzNy43MzUgOTguNDk0MUMxMzkuMzM0IDEwMC4yMzQgMTQxLjE0NSAxMDEuMjE5IDE0My40MTIgMTAxLjIxOUMxNDYuODc1IDEwMS4yMTkgMTQ5LjE0MyA5OS4xOTczIDE0OS4xNDMgOTYuMTIxMVY5NC42OTczQzE0Ny45NjUgOTYuMjI2NiAxNDUuOTk2IDk3LjM1MTYgMTQzLjEzMSA5Ny4zNTE2Wk0xNDMuNTUzIDgyLjkwMjNDMTQwLjMwMSA4Mi45MDIzIDEzOC4xMzkgODUuMzYzMyAxMzguMTM5IDg4LjQ3NDZDMTM4LjEzOSA5MS41ODU5IDE0MC4zMDEgOTQuMjIyNyAxNDMuNTUzIDk0LjIyMjdDMTQ2LjgwNSA5NC4yMjI3IDE0OS4xMjUgOTEuNTg1OSAxNDkuMTI1IDg4LjQ3NDZDMTQ5LjEyNSA4NS4zNjMzIDE0Ni43ODcgODIuOTAyMyAxNDMuNTUzIDgyLjkwMjNaIiBmaWxsPSIjNDk0OTQ5Ii8+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzI3MDhfMTg2NiI+CjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI2MCIgZmlsbD0id2hpdGUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyOCkiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K">
+
+<h1>Why It's Worth Your Time</h1>
+<p>Embedded systems are widely used in IoT devices, drones, industrial equipment, and automotive systems, and attacks targeting these devices are steadily increasing. A small mistake in firmware can cause malfunctions or even hand over full control of the device, making embedded security more critical than ever.<br>
+This Path provides both foundational theory and hands-on exercises for analyzing and attacking ARM-based systems, making it ideal for beginners who want to build a strong base in firmware analysis and IoT security. It is perfect for those aiming to become IoT security specialists or automotive security researchers.</p>
+<h1>Topics Covered</h1>
+<ul>
+<li>Understanding the differences between embedded systems and traditional computers, and the structure of firmware</li>
+<li>Basics of ARM architecture and assembly language</li>
+<li>Hands-on ARM exploitation techniques and vulnerability analysis</li>
+<li>Firmware extraction and analysis methods</li>
+<li>Emulation and debugging techniques in embedded environments</li>
+<li>Practical firmware exploitation and real-world embedded system attacks</li>
+</ul>
+<h1>Recommended For</h1>
+<ul>
+<li>Aspiring white-hat hackers, IoT security specialists, and automotive security researchers</li>
+<li>Those interested in firmware analysis and vulnerability research</li>
+<li>Those who want to hack and analyze ARM-based systems</li>
+</ul>
+<h1>Prerequisite Knowledge</h1>
+<ul>
+<li>Basic understanding of C language and ARM assembly</li>
+<li>Foundational knowledge of operating systems and memory structures</li>
+<li>Experience in reverse engineering and basic binary exploitation</li>
+</ul>
+<ol><li><div>
+        1
+      </div> <div><div level="1" seo_title="Embedded Devices and Firmware" category_name="Hardware" category_slug="hardware" description="# Topics Covered
+- Basic concepts of embedded systems and firmware
+- Structural differences between computers and embedded systems
+- Security concerns related to embedded devices
+
+# Recommended For
+- Individuals interested in embedded systems
+- Those interested in vulnerability analysis of embedded devices
+
+# Prerequisite Knowledge
+- Basic understanding of computer hardware components
+- Basic knowledge on operating system and file system" seo_description="Explore embedded systems, firmware, and their security concerns." average_time="75" is_started="true" my_feedbacks="" digital_contents="" objectives="[object Object],[object Object],[object Object]" dreamhack_tags="[object Object]" is_accessible="true"><a href="/lecture/units/background-computer-embedded"><div><div>
+    Completed
+  </div></div></a> <div><div><div><div><a href="/lecture/units/background-computer-embedded">Embedded Devices and Firmware</a></div> <div><div><span></span> <span>
+      9.6
+    </span></div> <span>(87)</span></div> <div><span>
+  Tier 0
+</span> <span>
+  Easy
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/background-computer-embedded">Embedded Devices and Firmware</a></div> <div><div><span></span> <span>
+      9.6
+    </span></div> <span>(87)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 0
+</span> <span>
+  Easy
+</span></div></div> <div><div>
+        Explore embedded systems, firmware, and their security concerns.
+      </div> <div><div><span></span> <span>3 courses</span> <span>3</span></div> <!----> <div><span></span> <span>2 quizzes</span> <span>2</span></div> <!----></div></div></div></div> <div><div></div> <div><div><div><div>What is Embedded?</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/753">
+        What is Embedded?
+      </a> <a href="https://learn.dreamhack.io/753">
+        Completed
+      </a></div> <!----></div></div></div><div><div>Differences Between Computers and Embedded Devices</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/433">
+        Differences between computer and embedded
+      </a> <a href="https://learn.dreamhack.io/433">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/quiz/53">
+        Quiz: Differences between computer and embedded
+      </a> <a href="https://learn.dreamhack.io/quiz/53">
+        Completed
+      </a></div> <!----></div></div></div><div><div>Structure of Embedded Devices</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/434">
+        Embedded firmware structure
+      </a> <a href="https://learn.dreamhack.io/434">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/quiz/54">
+        Quiz: Embedded firmware structure
+      </a> <a href="https://learn.dreamhack.io/quiz/54">
+        Completed
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        2
+      </div> <div><div level="2" seo_title="Arm Architecture" category_name="Hardware" category_slug="hardware" description="# Topics Covered
+- History and structure of Arm architecture
+- Arm assembly instructions and function structure
+- Analysis of stack buffer overflow vulnerability in Arm binary and exploit design
+- Arm binary exploitation with ROP technique
+
+# Recommended For
+- Individuals interested in system hacking on Arm architecture
+- Those interested in embedded systems and IoT security
+- Those looking to understand binary exploitation to the further extent
+
+# Prerequisite Knowledge
+- Basic understanding of assembly language
+- Knowledge on computer architecture and system programming
+- Basic understanding of vulnerabilities and exploit techniques in system hacking" seo_description="Explore Arm architecture, assembly, and binary exploit techniques." average_time="390" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" dreamhack_tags="[object Object]" is_accessible="true"><a href="/lecture/units/arm-architecture-intro"><div><div>
+    Completed
+  </div></div></a> <div><div><div><div><a href="/lecture/units/arm-architecture-intro">Arm Architecture</a></div> <div><div><span></span> <span>
+      8.4
+    </span></div> <span>(5)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Easy
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/arm-architecture-intro">Arm Architecture</a></div> <div><div><span></span> <span>
+      8.4
+    </span></div> <span>(5)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Easy
+</span></div></div> <div><div>
+        Explore Arm architecture, assembly, and binary exploit techniques.
+      </div> <div><div><span></span> <span>6 courses</span> <span>6</span></div> <!----> <!----> <div><span></span> <span>3 challenges</span> <span>3</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Arm Architecture</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/466">
+        Arm Architecture
+      </a> <a href="https://learn.dreamhack.io/466">
+        Completed
+      </a></div> <!----></div></div></div><div><div>Arm Assembly</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/467">
+        Arm Assembly
+      </a> <a href="https://learn.dreamhack.io/467">
+        Completed
+      </a></div> <!----></div></div></div><div><div>Arm Exploit</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/468">
+        Arm Exploit
+      </a> <a href="https://learn.dreamhack.io/468">
+        Completed
+      </a></div> <!----></div></div></div><div><div>[Exercise] Arm Training-v1</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/521">
+        Walkthrough with: Arm Training-v1
+      </a> <a href="https://learn.dreamhack.io/521">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/860">
+        Arm Training-v1
+      </a> <a href="/wargame/challenges/860">
+        Completed
+      </a></div> <!----></div></div></div><div><div>[Exercise] Arm Training-v2</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/522">
+        Walkthrough with: Arm Training-v2
+      </a> <a href="https://learn.dreamhack.io/522">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/861">
+        Arm Training-v2
+      </a> <a href="/wargame/challenges/861">
+        Completed
+      </a></div> <!----></div></div></div><div><div>[Exercise] Arm Training-last</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/526">
+        Lab with: Arm Training-last
+      </a> <a href="https://learn.dreamhack.io/526">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/862">
+        Arm Training-last
+      </a> <a href="/wargame/challenges/862">
+        Completed
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        3
+      </div> <div><div level="3" seo_title="Firmware Analysis" category_name="Hardware" category_slug="hardware" description="# Topics Covered
+- Firmware extraction using Binwalk and file system analysis
+- Linux boot script and user account information analysis 
+
+# Recommended For
+- Individuals interested in embedded device hacking
+- Those looking to understand firmware analysis and security
+
+# Prerequisite Knowledge
+- Basic understanding of Linux file systems and boot procedure
+- Familiarity with Linux commands" seo_description="Explore firmware and file system analysis techniques in embedded hacking, as well as internal data extraction like service binaries." average_time="120" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/firmware-analysis"><div><div>
+    Completed
+  </div></div></a> <div><div><div><div><a href="/lecture/units/firmware-analysis">Firmware Analysis</a></div> <div><div><span></span> <span>
+      9.2
+    </span></div> <span>(5)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Easy
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/firmware-analysis">Firmware Analysis</a></div> <div><div><span></span> <span>
+      9.2
+    </span></div> <span>(5)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Easy
+</span></div></div> <div><div>
+        Explore firmware and file system analysis techniques in embedded hacking, as well as internal data extraction like service binaries.
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <!----> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Analysis</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/469">
+        Firmware analysis
+      </a> <a href="https://learn.dreamhack.io/469">
+        Completed
+      </a></div> <!----></div></div></div><div><div>[Exercise] Firmware Extraction Practice</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/523">
+        Practice Together: Firmware Extraction Practice
+      </a> <a href="https://learn.dreamhack.io/523">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/863">
+        Firmware Extraction Practice
+      </a> <a href="/wargame/challenges/863">
+        Completed
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        4
+      </div> <div><div level="4" seo_title="Firmware Emulation" category_name="Hardware" category_slug="hardware" description="# Topics Covered
+- QEMU option configuration for firmware emulation
+- Network and memory setup for communication
+- Troubleshooting issues with exotic device emulation
+
+# Recommended For
+- Individuals interested in embedded system hacking
+- Those looking to learn firmware analysis and emulation
+
+# Prerequisite Knowledge
+- Basic understanding of network configuration
+- Basic knowledge on Linux kernel and file system" seo_description="Explore firmware emulation using QEMU, focusing on setup and troubleshooting." average_time="120" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/emulation"><div><div>
+    Completed
+  </div></div></a> <div><div><div><div><a href="/lecture/units/emulation">Firmware Emulation</a></div> <div><div><span></span> <span>
+      9.1
+    </span></div> <span>(7)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Easy
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/emulation">Firmware Emulation</a></div> <div><div><span></span> <span>
+      9.1
+    </span></div> <span>(7)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Easy
+</span></div></div> <div><div>
+        Explore firmware emulation using QEMU, focusing on setup and troubleshooting.
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <!----> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Emulation</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/470">
+        Emulation
+      </a> <a href="https://learn.dreamhack.io/470">
+        Completed
+      </a></div> <!----></div></div></div><div><div>[Exercise] Firmware Emulation Practice</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/471">
+        Practice Together: Firmware Emulation Practice
+      </a> <a href="https://learn.dreamhack.io/471">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/864">
+        Firmware Emulation Practice
+      </a> <a href="/wargame/challenges/864">
+        Completed
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        5
+      </div> <div><div level="5" seo_title="Firmware Debugging Environment Setup" category_name="Hardware" category_slug="hardware" description="# Topics Covered
+- Basics of embedded debugging and gdbserver usage
+- Build environment configuration using Buildroot and file system reconstruction
+- Watchdog Timer bypass and LD_PRELOAD utilization
+- Firmware debugging and binary analysis techniques
+
+# Recommended For
+- Individuals interested in debugging in embedded systems
+- Those looking to enhance skills in firmware analysis and security
+
+# Prerequisite Knowledge
+- Familiarity with Linux shell and basic commands
+- Understanding of C/C++ programming and compilation procedure" seo_description="Explore debugging techniques in embedded system and gdbserver usage." average_time="105" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object],[object Object]" dreamhack_tags="[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/debug-environment-setup"><div><div>
+    Completed
+  </div></div></a> <div><div><div><div><a href="/lecture/units/debug-environment-setup">Firmware Debugging Environment Setup</a></div> <div><div><span></span> <span>
+      10.0
+    </span></div> <span>(2)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/debug-environment-setup">Firmware Debugging Environment Setup</a></div> <div><div><span></span> <span>
+      10.0
+    </span></div> <span>(2)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Explore debugging techniques in embedded system and gdbserver usage.
+      </div> <div><div><span></span> <span>3 courses</span> <span>3</span></div> <!----> <!----> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Build Environment Setup</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/472">
+        Set Up Your Build Environment
+      </a> <a href="https://learn.dreamhack.io/472">
+        Completed
+      </a></div> <!----></div></div></div><div><div>Embedded Debugging</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/473">
+        Embedded Debugging
+      </a> <a href="https://learn.dreamhack.io/473">
+        Completed
+      </a></div> <!----></div></div></div><div><div>[Exercise] Firmware Debugging Practice</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/524">
+        Practice Together : Firmware Debugging Practice
+      </a> <a href="https://learn.dreamhack.io/524">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/865">
+        Firmware Debugging Practice
+      </a> <a href="/wargame/challenges/865">
+        Completed
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        6
+      </div> <div><div level="6" seo_title="Firmware Exploit Practice" category_name="Hardware" category_slug="hardware" description="# Topics Covered
+- Binary and vulnerability analysis in Arm architecture
+- Exploiting command injection and stack buffer overflow vulnerabilities
+- Writing exploit code using Python and pwntools
+
+# Recommended For
+- Individuals interested in firmware vulnerability analysis
+- Those looking to learn practical exploit techniques
+
+# Prerequisite Knowledge
+- Understanding of Arm architecture and debugging environment
+- Familiarity with Python and exploit development tools" seo_description="Explore vulnerabilities in firmware and exploit techniques through practical examples." average_time="120" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/firmware-attack"><div><div>
+    Completed
+  </div></div></a> <div><div><div><div><a href="/lecture/units/firmware-attack">Firmware Exploit Practice</a></div> <div><div><span></span> <span>
+      0.0
+    </span></div> <span>(0)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Hard
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/firmware-attack">Firmware Exploit Practice</a></div> <div><div><span></span> <span>
+      0.0
+    </span></div> <span>(0)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Hard
+</span></div></div> <div><div>
+        Explore vulnerabilities in firmware and exploit techniques through practical examples.
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <!----> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Firmware Exploit Practice</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/474">
+        Firmware Exploit Practice
+      </a> <a href="https://learn.dreamhack.io/474">
+        Completed
+      </a></div> <!----></div></div></div><div><div>[Exercise] Firmware Exploit Practice</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/475">
+        Pratice Together: Firmware Exploit Practice
+      </a> <a href="https://learn.dreamhack.io/475">
+        Completed
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/867">
+        Firmware Exploit Practice
+      </a> <a href="/wargame/challenges/867">
+        Completed
+      </a></div> <!----></div></div></div></div></div></div></div></li></ol>

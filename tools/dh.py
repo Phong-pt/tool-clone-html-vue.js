@@ -12,6 +12,7 @@
     dh install         Tao lai lenh `dh` tro dung ve ban cai nay
 """
 import sys, json, base64, re, html, shutil, pathlib, urllib.parse, collections
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LESSONS = ROOT / "lessons"
@@ -236,7 +237,7 @@ def write_index():
         '</style><h1>Bai da luu</h1><ul>' + "\n".join(rows) + "</ul>", encoding="utf-8")
 
 
-def cmd_save(url=None):
+def cmd_save(url=None, auto=2):
     from playwright.sync_api import sync_playwright
     tmp = LESSONS / "_dang-ghi.har"
     BANNER = """<style>body{font:600 25px system-ui;display:flex;align-items:center;
@@ -257,7 +258,10 @@ va xem ngay tai day.<br><br>Xong thi <b>dong cua so nay</b>.</div>"""
             page.goto(url, timeout=60_000)
         else:
             page.set_content(BANNER)
-        print("Dang ghi. Dong cua so khi xem xong.", flush=True)
+            auto = 0                      # khong co url thi phai tu tay luot va dong
+        t0 = time.time()
+        print("Dang ghi. Dong cua so khi xem xong." if not auto
+              else f"Dang ghi, tu dong dong sau {auto}s...", flush=True)
         while alive["v"]:
             try:
                 pages = [p for p in ctx.pages if not p.is_closed()]
@@ -268,6 +272,8 @@ va xem ngay tai day.<br><br>Xong thi <b>dong cua so nay</b>.</div>"""
                     u = p.url
                     if u.startswith("http") and u not in visited:
                         visited.append(u)
+                if auto and time.time() - t0 >= auto:
+                    break
             except Exception:
                 break
         try:
@@ -394,11 +400,10 @@ def cmd_session_import(src):
 
 
 def pick(arg):
-    ds = [p for p in sorted(LESSONS.iterdir()) if (p / "session.har").exists()]
-    if arg.isdigit():
-        return ds[int(arg)]
-    m = [p for p in ds if arg.lower() in p.name.lower()]
-    return m[0] if m else None
+    p = pathlib.Path(arg)
+    if not (p / "session.har").exists():
+        p = pathlib.Path(arg.lstrip("/\\"))   # cho phép gõ /lessons/... như đường dẫn tương đối
+    return p if (p / "session.har").exists() else None
 
 
 def cmd_list():

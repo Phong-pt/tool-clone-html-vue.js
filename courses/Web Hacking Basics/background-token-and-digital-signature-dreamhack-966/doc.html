@@ -1,0 +1,137 @@
+<!doctype html><meta charset="utf-8"><title>Background: Token and Digital Signature | Dreamhack</title><style>:root{color-scheme:light dark}
+body{font:17px/1.75 -apple-system,Segoe UI,system-ui,sans-serif;max-width:820px;margin:0 auto;
+padding:28px 22px 80px;background:#fff;color:#1f2933}
+h1{font-size:29px;margin:32px 0 14px;line-height:1.3}
+h2{font-size:23px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid #e4e8ed}
+h3{font-size:19px;margin:24px 0 10px}
+p{margin:14px 0}li{margin:6px 0}
+img{max-width:100%;height:auto;display:block;margin:20px auto;border:1px solid #e4e8ed;border-radius:6px}
+pre{background:#f6f8fa;border:1px solid #e4e8ed;border-radius:6px;padding:14px 16px;overflow-x:auto;
+font:13.5px/1.6 ui-monospace,Menlo,monospace}
+code{background:#f0f3f6;padding:2px 5px;border-radius:4px;font:13.5px ui-monospace,Menlo,monospace}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}
+th,td{border:1px solid #e4e8ed;padding:8px 11px;text-align:left}th{background:#f6f8fa}
+blockquote{margin:18px 0;padding:6px 18px;border-left:4px solid #c9d3de;color:#5b6773}
+a{color:#2563eb}
+@media(prefers-color-scheme:dark){body{background:#0f1419;color:#d7dde4}
+h2{border-color:#232b33}img{border-color:#232b33}pre{background:#161b22;border-color:#232b33}
+code{background:#1c232b}th,td{border-color:#232b33}th{background:#161b22}
+blockquote{border-color:#2f3a45;color:#9aa6b2}a{color:#7dd3fc}}</style><h1>Background: Token and Digital Signature | Dreamhack</h1>
+<h1>
+        Background: Token and Digital Signature
+      </h1>
+<h1>Intro</h1>
+<p>In a web service with a login feature, once a user logs in, the login state must persist even as the user moves between pages.
+However, HTTP, the protocol used by web services, is a <strong>stateless</strong> protocol that does not remember information from previous requests, so HTTP alone cannot maintain the login state.</p>
+<p>To solve this problem, web services use <strong>cookies</strong>, which store state information in the browser and send it to the server with every subsequent request, and they work as follows.</p>
+<ol start="1"><li start=""><p>When a user logs in, the web service has the browser store certain information in the form of a cookie.</p></li><li start=""><p>When the user later accesses the web service, the browser automatically attaches the cookie to the request.</p></li><li start=""><p>The web service uses the received cookie information to identify who the user is.</p></li></ol>
+<p>Depending on what information is stored in the cookie, methods of maintaining the login state are broadly divided into sessions and tokens. In <strong>this Unit</strong>, we will first briefly look at sessions and tokens, and then learn why and how <strong>JWT</strong>, a widely used token format, is used. We will also look at the security vulnerabilities that arise when JWT is used incorrectly and how to fix them.</p>
+<h1>Session and Token</h1>
+<h2>Session</h2>
+<p>In the <strong>session</strong> method, when a user logs in, the web service has the user's web browser store <strong>a long string that is hard to guess</strong> as a cookie.
+A cookie stored this way is commonly called a <strong>session cookie</strong>.
+When the user later accesses the web service, the web browser sends the session cookie along with the request, and the web service looks up that session cookie in server-side storage.
+From the result, it retrieves the necessary information, such as the user's name and what privileges they have, and returns a web page that matches the user's login state.</p>
+<p>In the session method, the server must remember the login state and must query the storage every time a request comes in. This structure is simple and secure, but it has the drawbacks <strong>below</strong>.</p>
+<ul start=""><li start=""><p>The session value must be looked up in the storage for every request. Looking up values in storage is generally resource-intensive, so frequently repeating this operation can put a burden on the server.</p></li><li start=""><p>When more servers are added, additional measures are needed to keep sessions synchronized across them. For example, if a user logs in to a service on server A and then connects to the same service on server B, a problem occurs if the login session information is not synchronized between server A and server B. Therefore, additional measures are needed, such as setting up a session storage shared between servers or forcing a given user to always connect to the same server.</p></li></ul>
+<h2>Token</h2>
+<p>In the <strong>token</strong> method, instead of the server querying storage, the necessary information such as the user name or privileges is placed directly in the cookie according to a defined format.</p>
+<p>A token contains information as shown <strong>below</strong>.</p>
+<table><tr><td></td> <td><span>{</span><span>"username"</span><span>:</span> <span>"guest"</span><span>,</span> <span>"role"</span><span>:</span> <span>"user"</span><span>}</span></td></tr></table>
+
+<p>Since the necessary information, such as the user name and role, is stored in the token, the advantage is that the service does not need to query storage to use that information.</p>
+<p>However, since the token is a value sent by the user, the user may send a token they have tampered with.
+For example, a token can be tampered with as shown <strong>below</strong>.</p>
+<table><tr><td></td> <td><span>{</span><span>"username"</span><span>:</span> <span>"guest"</span><span>,</span> <span>"role"</span><span>:</span> <span>"admin"</span><span>}</span></td></tr></table>
+
+<p>If the service uses such a token without verification, it can become a security threat, such as a regular user gaining administrator privileges.
+Therefore, the service needs a way to confirm that the token sent by the user has not been tampered with, and for this it uses a technique called a <strong>digital signature</strong>.
+The service issues a token by attaching a signature to the user's information, and later verifies the integrity of the information by checking whether the signature is valid.
+Since only the actual service can generate a valid signature matching the information in the token, this method can prevent token tampering.</p>
+<p>This token method has the drawback that a logout feature is difficult to implement.
+In the session method, a logout feature can be implemented simply by deleting the relevant session from the storage, but such a simple approach is hard to use with tokens.
+Of course, to solve this problem, you could consider an implementation that looks up the token information on every request and checks whether the user has logged out.
+However, such an implementation works much like a session, so it also takes on the drawbacks of sessions.</p>
+<p>As shown above, sessions and tokens each have their own advantages and disadvantages, so the appropriate one is chosen according to the requirements of the web service.</p>
+<h1>Exercise Environment Setup</h1>
+<p>The exercise code provided in <strong>this Unit</strong> is written in Python and uses three packages: <code>cryptography</code>, <code>pyjwt</code>, and <code>requests</code>.
+In <strong>this lecture</strong>, we will set up an environment for running that code.</p>
+<p>Installing packages system-wide can cause conflicts with existing packages.
+Therefore, instead of installing packages into the global Python environment, we will use a <strong>virtual environment</strong>, which is an isolated Python workspace.
+Create and activate a virtual environment with the <strong>commands below</strong>, and then install the packages.</p>
+<table><tr><td></td> <td>python3 -m venv .venv</td></tr><tr><td></td> <td><span>source</span> .venv/bin/activate</td></tr><tr><td></td> <td>pip install cryptography pyjwt requests</td></tr></table>
+
+<p>The first command creates a directory named <code>.venv</code>, and the second command activates that environment.
+Note that once the virtual environment is activated, <code>(.venv)</code> is prepended to the prompt.
+After the virtual environment is activated, running the <code>python</code> command and installing packages with <code>pip</code> all take place inside the virtual environment.</p>
+<table><tr><td></td> <td>user@dreamhack:~$ python3 -m venv .venv</td></tr><tr><td></td> <td>user@dreamhack:~$ <span>source</span> .venv/bin/activate</td></tr><tr><td></td> <td>(.venv) user@dreamhack:~$ pip install cryptography pyjwt requests</td></tr></table>
+
+<blockquote><div><div><p>💡 When you are done and want to leave the virtual environment, enter <code>deactivate</code>. On Windows, the activation command is <code>.venv\Scripts\activate</code>.</p></div></div></blockquote>
+<h1>Hash Function</h1>
+<p>To understand how JWT signatures work, you first need to know the role of hash functions.</p>
+<p>A hash function converts data of arbitrary length into a fixed-length hash value, and this process is called <strong>hashing</strong>; we also say that we 'hash' the data.</p>
+<p>There are various hash functions depending on their use and purpose, but in <strong>this lecture</strong>, we will use SHA-256, the most widely used hash function, as our example.</p>
+<p>SHA-256 always returns a 256-bit (32-byte) value regardless of the input.
+To see how SHA-256 works, let's use <code>hashlib</code>, a built-in Python module, as shown <strong>below</strong>.
+Passing data of the <code>bytes</code> type as an argument to the <code>sha256()</code> function of the <code>hashlib</code> module returns an object containing the SHA-256 hash result.
+Calling <code>hexdigest()</code> on that result gives it as an easy-to-read string.</p>
+<p>Applying SHA-256 to "dreamhack" and "Dreamhack", which differ only in the first character, shows that a 256-bit value is returned in both cases.</p>
+<table><tr><td></td> <td>(.venv) user@dreamhack:~$ python3</td></tr><tr><td></td> <td>&gt;&gt;&gt; import hashlib</td></tr><tr><td></td> <td>&gt;&gt;&gt; <span>print</span>(hashlib.sha256(b<span>"dreamhack"</span>).hexdigest())</td></tr><tr><td></td> <td>95610a88dd5e9cd53a1ba879608d8cbd938f8dea4ea800dcc7c4d925a4466e47</td></tr><tr><td></td> <td>&gt;&gt;&gt; <span>print</span>(hashlib.sha256(b<span>"Dreamhack"</span>).hexdigest())</td></tr><tr><td></td> <td>3b3b9356119705357a5da1d1b938940e6f981f5e8e1776d4a5e0c517a5dd3bea</td></tr></table>
+
+<p>Data longer than 32 bytes can also be hashed with SHA-256, as shown <strong>below</strong>.</p>
+<table><tr><td></td> <td>&gt;&gt;&gt; hash1 = b<span>"95610a88dd5e9cd53a1ba879608d8cbd938f8dea4ea800dcc7c4d925a4466e47"</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; hash2 = b<span>"3b3b9356119705357a5da1d1b938940e6f981f5e8e1776d4a5e0c517a5dd3bea"</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; <span>print</span>(hashlib.sha256(hash1 + hash2).hexdigest())</td></tr><tr><td></td> <td>7c9cc123fd54d2be28da9bd60b9dac5918563ae31ee67d7d3d1fdf8be1ea7aa1</td></tr></table>
+
+<h2>Cryptographically Secure Hash Function</h2>
+<p>A hash function that satisfies the properties <strong>below</strong> is called a <strong>cryptographically secure hash function</strong>.</p>
+<ul start=""><li start=""><p>It is a one-way function. In other words, there is no efficient way to recover the original input from the output alone. For example, from the result <code>95610a88dd5e9cd53a1ba879608d8cbd938f8dea4ea800dcc7c4d925a4466e47</code> alone, it is difficult to find out that the input was "dreamhack".</p></li><li start=""><p>Even a small change in the input changes the result significantly. In the earlier example, "dreamhack" and "Dreamhack" differ only in the first character, but their hashed results are completely different.</p></li><li start=""><p>The number of possible inputs is practically infinite, but the number of possible outputs is limited. Therefore, there must mathematically be cases where two or more inputs produce the same result, but such cases are very difficult to find.</p></li></ul>
+<p>SHA-256 is a widely verified, cryptographically secure hash function that satisfies these conditions.
+Hash functions with cryptographically secure properties are used to implement signatures.</p>
+<h1>Symmetric Key Signature and Asymmetric Key Signature</h1>
+<p>A signature-based token such as JWT contains the data to be delivered and a signature used to check whether that data has been forged or tampered with. Depending on the keys used, signatures are divided into the <strong>symmetric key method</strong> and the <strong>asymmetric key method</strong>, and below we will look at the signing process of each method in turn.</p>
+<h2>Symmetric Key Signature</h2>
+<p>The symmetric key signature method uses <strong>HMAC (Hash-based Message Authentication Code)</strong> for signing.
+<strong>HMAC</strong> generates a signature by appropriately combining the data, a hash function, and a <strong>secret key</strong>.
+The signature generated this way is attached to the data to create a token.
+Later, the service can detect tampering by reading the data from the user's token, regenerating the signature with the secret key, and checking whether the result matches the signature in the user's token.
+If a user wants to change the data, the changed data must be signed again, but no one other than the server administrator knows the secret key, so no one else can generate a valid signature, and the token stays secure.
+By convention, this secret key is also called a <strong>secret</strong>.</p>
+<p>Let's practice by following the process of a service issuing a token to a user.
+<strong>Below</strong> is a basic example that signs sample data with HMAC using the secret key <code>dreamhack-jwt-example-secret-key</code>.</p>
+<table><tr><td></td> <td>(.venv) user@dreamhack:~$ python3</td></tr><tr><td></td> <td>&gt;&gt;&gt; import hmac, hashlib</td></tr><tr><td></td> <td>&gt;&gt;&gt; secret = b<span>"dreamhack-jwt-example-secret-key"</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; data = b<span>''</span><span>'{"username": "guest", "role": "user"}'</span><span>''</span></td></tr><tr><td></td> <td>&gt;&gt;&gt; signature = hmac.new(secret, data, hashlib.sha256).hexdigest()</td></tr><tr><td></td> <td>&gt;&gt;&gt; token = data.decode() + <span>"."</span> + signature</td></tr><tr><td></td> <td>&gt;&gt;&gt; <span>print</span>(token)</td></tr><tr><td></td> <td>{<span>"username"</span>: <span>"guest"</span>, <span>"role"</span>: <span>"user"</span>}.faaa6f9f86eab3d45dfafe7812e2be64df3f24bce516588240078000295aebc7</td></tr></table>
+
+<p>The <strong>result above</strong> shows that the signature generated by the <code>hmac.new()</code> function is attached to the original data and used as a token.
+Here, the data and the signature are separated by the <code>.</code> character.</p>
+<p><strong>Below</strong> is an example implementing the process of verifying the token created earlier.</p>
+<table><tr><td></td> <td>&gt;&gt;&gt; data_received, signature_received = token.rsplit(<span>"."</span>, 1)</td></tr><tr><td></td> <td>&gt;&gt;&gt; expected = hmac.new(secret, data_received.encode(), hashlib.sha256).hexdigest()</td></tr><tr><td></td> <td>&gt;&gt;&gt; <span>if</span> hmac.compare_digest(signature_received, expected):</td></tr><tr><td></td> <td>...     <span>print</span>(<span>"Verification successful"</span>)</td></tr><tr><td></td> <td>...</td></tr><tr><td></td> <td>Verification successful</td></tr></table>
+
+<p>Since HMAC uses the same key for generating and verifying signatures, it is classified as a <strong>symmetric key signature method</strong>.
+The algorithm that signs using HMAC with SHA-256, a representative hash algorithm, is called <strong>HS256</strong>.</p>
+<p>The symmetric key signature method has the advantage of being relatively fast and simple in structure, but it has the drawback that the ability to verify signatures cannot be separated from the ability to create them.
+Depending on the situation, the validity of a signature may need to be verified by a service other than the one that issued the token.
+Note that because the symmetric key signature method can both sign and verify with a single key, giving the key to another service so that it can verify signatures also allows that service to sign.</p>
+<h2>Asymmetric Key Signature</h2>
+<p>The asymmetric key signature method uses a pair of keys: a <strong>private key</strong> and a <strong>public key</strong>.
+In this method, signatures can only be generated with the private key, and they can be verified with the public key.
+Using this property, a service can be structured so that only the service issuing tokens holds the private key, while services that need to verify tokens hold the public key.
+As with the symmetric key signature method, a user who does not know the private key cannot generate a signature that matches the changed data.</p>
+<p>Various signature algorithms can be used for asymmetric key signatures, but we will use the <strong>RSA</strong> algorithm as our example.</p>
+<p><strong>Below</strong> is an example that uses Python's <code>cryptography</code> module to generate an RSA key pair and sign data with the private key.</p>
+<table><tr><td></td> <td>&gt;&gt;&gt; from cryptography.hazmat.primitives import hashes</td></tr><tr><td></td> <td>&gt;&gt;&gt; from cryptography.hazmat.primitives.asymmetric import padding, rsa</td></tr><tr><td></td> <td>&gt;&gt;&gt; private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)</td></tr><tr><td></td> <td>&gt;&gt;&gt; public_key = private_key.public_key()</td></tr><tr><td></td> <td>&gt;&gt;&gt; signature = private_key.sign(data, padding.PKCS1v15(), hashes.SHA256())</td></tr><tr><td></td> <td>&gt;&gt;&gt; token = data.decode() + <span>"."</span> + signature.hex()</td></tr></table>
+
+<p>The <strong>code above</strong> hashes the data with SHA-256 and then signs it using the private key.
+The rest of the code attaches the signature to the data, the same as in the earlier symmetric key signature method.</p>
+<p>The public key is used to verify the signature. <strong>Below</strong> is an example of verifying the signature.</p>
+<table><tr><td></td> <td>&gt;&gt;&gt; public_key.verify(signature, data, padding.PKCS1v15(), hashes.SHA256())</td></tr></table>
+
+<p>The <code>verify()</code> function returns nothing if the signature is valid, and raises an exception if the data or signature has been tampered with.
+The algorithm that signs using RSA and SHA-256 in this way is called <strong>RS256</strong>.</p>
+<p>The asymmetric key signature method has the advantage that the ability to verify signatures can be separated from the ability to create them, but by its nature it is computationally more complex and therefore slower.</p>
+<h1>Outro</h1>
+<p>In <strong>this lecture</strong>, we looked at what sessions and tokens are, and at signatures, which are a means of preventing token tampering.
+We also learned the principles of cryptographically secure hash functions, <strong>symmetric key signatures</strong> that use a secret key, and <strong>asymmetric key signatures</strong> that use a private key and a public key.</p>
+<p>Symmetric key signatures use a single key and are simple and fast, which makes them useful when a single service verifies only its own tokens. Asymmetric key signatures, on the other hand, are useful when verification by other services is required.
+<strong>This Unit</strong> mainly covers HS256 and RS256, which are representative signature algorithms, but there are many other symmetric key and asymmetric key signature algorithms.
+The detailed operation of each algorithm may differ slightly, but note that the characteristics of symmetric key signatures and asymmetric key signatures described above remain the same.</p>
+<p>Based on what we covered in <strong>this lecture</strong>, starting from the next lecture we will look at JWT in detail.</p>
+<figure><div><img src="https://dreamhack-lecture.s3.amazonaws.com/media/b2c8231b2ab3c1bd6d2f1a505aadc968ea60a976faab0149aca0858aefa46735.png"><figcaption>@92613</figcaption></div></figure>

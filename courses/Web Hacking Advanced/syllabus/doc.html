@@ -1,0 +1,349 @@
+<!doctype html><meta charset="utf-8"><title>Web Hacking Advanced | Learn | Dreamhack</title><style>:root{color-scheme:light dark}
+body{font:17px/1.75 -apple-system,Segoe UI,system-ui,sans-serif;max-width:820px;margin:0 auto;
+padding:28px 22px 80px;background:#fff;color:#1f2933}
+h1{font-size:29px;margin:32px 0 14px;line-height:1.3}
+h2{font-size:23px;margin:32px 0 12px;padding-bottom:7px;border-bottom:1px solid #e4e8ed}
+h3{font-size:19px;margin:24px 0 10px}
+p{margin:14px 0}li{margin:6px 0}
+img{max-width:100%;height:auto;display:block;margin:20px auto;border:1px solid #e4e8ed;border-radius:6px}
+pre{background:#f6f8fa;border:1px solid #e4e8ed;border-radius:6px;padding:14px 16px;overflow-x:auto;
+font:13.5px/1.6 ui-monospace,Menlo,monospace}
+code{background:#f0f3f6;padding:2px 5px;border-radius:4px;font:13.5px ui-monospace,Menlo,monospace}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}
+th,td{border:1px solid #e4e8ed;padding:8px 11px;text-align:left}th{background:#f6f8fa}
+blockquote{margin:18px 0;padding:6px 18px;border-left:4px solid #c9d3de;color:#5b6773}
+a{color:#2563eb}
+@media(prefers-color-scheme:dark){body{background:#0f1419;color:#d7dde4}
+h2{border-color:#232b33}img{border-color:#232b33}pre{background:#161b22;border-color:#232b33}
+code{background:#1c232b}th,td{border-color:#232b33}th{background:#161b22}
+blockquote{border-color:#2f3a45;color:#9aa6b2}a{color:#7dd3fc}}</style><h1>Web Hacking Advanced | Learn | Dreamhack</h1>
+<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyNiIgdmlld0JveD0iMCAwIDQwMCAyMjYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxtYXNrIGlkPSJtYXNrMF8xMTkyNV8xMDQ2IiBzdHlsZT0ibWFzay10eXBlOmx1bWluYW5jZSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIyMjYiPgo8cGF0aCBkPSJNNDAwIDBIMFYyMjZINDAwVjBaIiBmaWxsPSJ3aGl0ZSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMTE5MjVfMTA0NikiPgo8cGF0aCBkPSJNNDAwIDBIMFYyMjZINDAwVjBaIiBmaWxsPSIjRTNFRkZDIi8+CjxwYXRoIGQ9Ik0zMDkuOSAxNTUuOTJDMzA5LjkgODguOTMxMyAyNTUuODMyIDM0LjYyOTkgMTg5LjE0IDM0LjYyOTlDMTIyLjQ0OCAzNC42MyA2OC4zOCA4OC45MzEzIDY4LjM4IDE1NS45MkM2OC4zOCAyMjIuOTA5IDEyMi40NDggMjc3LjIxIDE4OS4xNCAyNzcuMjFDMjU1LjgzMiAyNzcuMjEgMzA5LjkgMjIyLjkwOSAzMDkuOSAxNTUuOTJaTTMxMC45IDE1NS45MkMzMTAuOSAyMjMuNDU3IDI1Ni4zODggMjc4LjIxIDE4OS4xNCAyNzguMjFDMTIxLjg5MiAyNzguMjEgNjcuMzggMjIzLjQ1NyA2Ny4zOCAxNTUuOTJDNjcuMzggODguMzgzMiAxMjEuODkyIDMzLjYzIDE4OS4xNCAzMy42Mjk5QzI1Ni4zODggMzMuNjI5OSAzMTAuOSA4OC4zODMxIDMxMC45IDE1NS45MloiIGZpbGw9IiM4MEMwRkYiLz4KPHBhdGggZD0iTTQ1OC4yMyAyMTVDNDU4LjIzIDE0OC4wMTEgNDA0LjE2MiA5My43MSAzMzcuNDcgOTMuNzFDMjcwLjc3OCA5My43MTAxIDIxNi43MSAxNDguMDExIDIxNi43MSAyMTVDMjE2LjcxIDI4MS45ODkgMjcwLjc3OCAzMzYuMjkgMzM3LjQ3IDMzNi4yOUM0MDQuMTYyIDMzNi4yOSA0NTguMjMgMjgxLjk4OSA0NTguMjMgMjE1Wk00NTkuMjMgMjE1QzQ1OS4yMyAyODIuNTM3IDQwNC43MTggMzM3LjI5IDMzNy40NyAzMzcuMjlDMjcwLjIyMiAzMzcuMjkgMjE1LjcxIDI4Mi41MzcgMjE1LjcxIDIxNUMyMTUuNzEgMTQ3LjQ2MyAyNzAuMjIyIDkyLjcxMDEgMzM3LjQ3IDkyLjcxQzQwNC43MTggOTIuNzEgNDU5LjIzIDE0Ny40NjMgNDU5LjIzIDIxNVoiIGZpbGw9IiM4MEMwRkYiLz4KPC9nPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDBfMTE5MjVfMTA0NikiPgo8cGF0aCBkPSJNMzI4IDBWNDYuNDE2NVY2MEwzNTIuMjkxIDQ2LjQxNjVMMzc2IDYwVjQ2LjQxNjVWMEgzMjhaIiBmaWxsPSIjMzY4OEZGIi8+CjxwYXRoIGQ9Ik0zNTcuNDYgMzIuMzg4QzM2Mi4xMTcgMzIuMzg4IDM2NS44OTIgMjguNjEzIDM2NS44OTIgMjMuOTU2MkMzNjUuODkyIDE5LjI5OTUgMzYyLjExNyAxNS41MjQ0IDM1Ny40NiAxNS41MjQ0QzM1Mi44MDQgMTUuNTI0NCAzNDkuMDI5IDE5LjI5OTUgMzQ5LjAyOSAyMy45NTYyQzM0OS4wMjkgMjguNjEzIDM1Mi44MDQgMzIuMzg4IDM1Ny40NiAzMi4zODhaIiBmaWxsPSIjMDAzQ0U1Ii8+CjxwYXRoIGQ9Ik0zNDcuNDMyIDI4Ljg2MzZDMzUyLjA4OSAyOC44NjM2IDM1NS44NjQgMjUuMDg4NSAzNTUuODY0IDIwLjQzMThDMzU1Ljg2NCAxNS43NzUgMzUyLjA4OSAxMiAzNDcuNDMyIDEyQzM0Mi43NzUgMTIgMzM5IDE1Ljc3NSAzMzkgMjAuNDMxOEMzMzkgMjUuMDg4NSAzNDIuNzc1IDI4Ljg2MzYgMzQ3LjQzMiAyOC44NjM2WiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8cGF0aCBkPSJNMjQuNTI3MyAzMC4xMjg5SDI4LjIxODhMMzQuMTYwMiA1MC42Nzc3TDM5Ljk0MzQgMzAuNTE1Nkg0My44OTg0TDQ5LjY4MTYgNTAuNjc3N0w1NS42MDU1IDMwLjEyODlINTkuMzE0NUw1Mi42Njk5IDU0SDQ2LjcxMDlMNDEuOTEyMSAzNi4zMTY0TDM3LjEzMDkgNTRIMzEuMTcxOUwyNC41MjczIDMwLjEyODlaTTU5LjU2MTIgNDUuNTgwMUM1OS41NjEyIDQwLjU1MjcgNjMuMTY0OCAzNi43NzM0IDY4LjI4IDM2Ljc3MzRDNzMuMjAxOSAzNi43NzM0IDc2LjQwMTEgNDAuNDI5NyA3Ni40MDExIDQ0Ljk0NzNDNzYuNDAxMSA0NS40NzQ2IDc2LjM2NTkgNDYuMDE5NSA3Ni4yNjA1IDQ2LjU2NDVINjMuMTY0OEM2My4zMjMgNDkuMDk1NyA2NS40ODUxIDUxLjA4MiA2OC40MDMgNTEuMDgyQzcwLjUxMjQgNTEuMDgyIDcyLjE5OTkgNTAuMTg1NSA3My40NjU1IDQ4LjE5OTJMNzYuMDMyIDUwLjA2MjVDNzQuNDY3NSA1Mi44NzUgNzEuMzkxMyA1NC4zNTE2IDY4LjQwMyA1NC4zNTE2QzYzLjMwNTQgNTQuMzUxNiA1OS41NjEyIDUwLjU4OTggNTkuNTYxMiA0NS41ODAxWk02My4yNTI3IDQzLjk2MjlINzIuODY3OUM3Mi42NTcgNDEuNTg5OCA3MC42NzA2IDM5LjkxOTkgNjguMjQ0OCAzOS45MTk5QzY1LjY2MDkgMzkuOTE5OSA2My42OTIxIDQxLjU4OTggNjMuMjUyNyA0My45NjI5Wk03OS44Mjk1IDU0VjI5LjI1SDgzLjMxVjM5LjQyNzdDODQuNTU4IDM3LjgyODEgODYuNDU2NSAzNi43NzM0IDg5LjMyMTcgMzYuNzczNEM5NC4xMjA1IDM2Ljc3MzQgOTcuNzk0NCA0MC4yODkxIDk3Ljc5NDQgNDUuNDc0NkM5Ny43OTQ0IDUwLjY2MDIgOTQuMTIwNSA1NC4zNTE2IDg5LjMyMTcgNTQuMzUxNkM4Ni40NTY1IDU0LjM1MTYgODQuNTU4IDUzLjI5NjkgODMuMzEgNTEuNjk3M1Y1NEg3OS44Mjk1Wk04My4zMjc2IDQ1LjQ3NDZDODMuMzI3NiA0OC41ODU5IDg1LjY0NzkgNTEuMjIyNyA4OC44OTk4IDUxLjIyMjdDOTIuMTUxOCA1MS4yMjI3IDk0LjMxMzkgNDguNTg1OSA5NC4zMTM5IDQ1LjQ3NDZDOTQuMzEzOSA0Mi4zNjMzIDkyLjE1MTggMzkuOTAyMyA4OC44OTk4IDM5LjkwMjNDODUuNjY1NSAzOS45MDIzIDgzLjMyNzYgNDIuMzYzMyA4My4zMjc2IDQ1LjQ3NDZaTTEwOS4xODYgMzAuMTI4OUgxMTIuODc4VjQwLjE0ODRIMTI1LjgxNVYzMC4xMjg5SDEyOS41MDdWNTRIMTI1LjgxNVY0My40ODgzSDExMi44NzhWNTRIMTA5LjE4NlYzMC4xMjg5Wk0xMzMuNDI3IDQ5LjIwMTJDMTMzLjQyNyA0Ni4wMzcxIDEzNi40NTEgNDMuODU3NCAxNDAuODggNDMuODU3NEMxNDIuOTAyIDQzLjg1NzQgMTQ0LjM2MSA0NC4yNzkzIDE0NS4xMzQgNDQuNjQ4NFY0My43MzQ0QzE0NS4xMzQgNDEuNjI1IDE0My40MjkgNDAuMDQzIDE0MC44MSA0MC4wNDNDMTM4LjcxOCA0MC4wNDMgMTM2Ljk3OCA0MS4yMzgzIDEzNS45NzYgNDIuMzgwOUwxMzMuNzc5IDQwLjIwMTJDMTM1LjA4IDM4LjU0ODggMTM3Ljc4NyAzNi43NzM0IDE0MC44NjMgMzYuNzczNEMxNDUuNjA5IDM2Ljc3MzQgMTQ4LjYxNSAzOS4zMzk4IDE0OC42MTUgNDMuNDM1NVY1NEgxNDUuMjA1VjUxLjgyMDNDMTQ0LjE2OCA1My40MDIzIDE0Mi4yMTYgNTQuMzUxNiAxMzkuOTQ5IDU0LjM1MTZDMTM2LjI5MyA1NC4zNTE2IDEzMy40MjcgNTIuNTA1OSAxMzMuNDI3IDQ5LjIwMTJaTTEzNi45NDMgNDkuMDc4MUMxMzYuOTQzIDUwLjYwNzQgMTM4LjQ3MiA1MS41MDM5IDE0MC40NTkgNTEuNTAzOUMxNDMuMjAxIDUxLjUwMzkgMTQ1LjEzNCA0OS42MjMgMTQ1LjEzNCA0Ny4zMjAzQzE0NC40MTQgNDYuOTUxMiAxNDIuNzk2IDQ2LjUxMTcgMTQwLjk2OCA0Ni41MTE3QzEzOC43NzEgNDYuNTExNyAxMzYuOTQzIDQ3LjI1IDEzNi45NDMgNDkuMDc4MVpNMTYwLjcyNyA1NC4zNTE2QzE1NS42MTIgNTQuMzUxNiAxNTEuNzggNTAuNDY2OCAxNTEuNzggNDUuNTQ0OUMxNTEuNzggNDAuNjA1NSAxNTUuNzcgMzYuNzczNCAxNjAuODY4IDM2Ljc3MzRDMTY0LjE5IDM2Ljc3MzQgMTY2Ljk2NyAzOC41MTM3IDE2OC41NDkgNDEuMzk2NUwxNjUuODYgNDMuMjI0NkMxNjQuODA1IDQxLjI3MzQgMTYyLjkwNyA0MC4wNDMgMTYwLjc5NyA0MC4wNDNDMTU3LjU0NSA0MC4wNDMgMTU1LjI5NSA0Mi40NTEyIDE1NS4yOTUgNDUuNTQ0OUMxNTUuMjk1IDQ4LjY1NjIgMTU3LjU5OCA1MS4wODIgMTYwLjcyNyA1MS4wODJDMTYyLjkyNCA1MS4wODIgMTY0Ljc1MiA0OS45MjE5IDE2NS45MTIgNDcuOTE4TDE2OC41MzIgNDkuNzYzN0MxNjYuOTg1IDUyLjU0MSAxNjQuMTM3IDU0LjM1MTYgMTYwLjcyNyA1NC4zNTE2Wk0xNzEuNjA4IDI5LjI1SDE3NS4xMjRWNDQuNDU1MUwxODIuNDg5IDM3LjEyNUgxODcuMjcxTDE4MC4wMTEgNDQuMTkxNEwxODcuNTUyIDU0SDE4My4xNEwxNzcuNDggNDYuNjM0OEwxNzUuMTI0IDQ4Ljk5MDJWNTRIMTcxLjYwOFYyOS4yNVpNMTg5LjIyMiAzMS40NjQ4QzE4OS4yMjIgMzAuMTk5MiAxOTAuMTAxIDI5LjMyMDMgMTkxLjM2NyAyOS4zMjAzQzE5Mi42MzMgMjkuMzIwMyAxOTMuNTI5IDMwLjE5OTIgMTkzLjUyOSAzMS40NjQ4QzE5My41MjkgMzIuNzMwNSAxOTIuNjMzIDMzLjYwOTQgMTkxLjM2NyAzMy42MDk0QzE5MC4xMDEgMzMuNjA5NCAxODkuMjIyIDMyLjczMDUgMTg5LjIyMiAzMS40NjQ4Wk0xOTMuMTA3IDU0SDE4OS42MjdWMzcuMTI1SDE5My4xMDdWNTRaTTIwMS4yMTEgNTRIMTk3LjczMVYzNy4xMjVIMjAxLjIyOVYzOS4yNTJDMjAxLjc5MSAzOC4zOTA2IDIwMy4zOTEgMzYuNzczNCAyMDYuNDE1IDM2Ljc3MzRDMjExLjA1NSAzNi43NzM0IDIxMy40OTkgMzkuNjU2MiAyMTMuNDk5IDQzLjc1MlY1NEgyMTAuMDE4VjQ0LjQ5MDJDMjEwLjAxOCA0MS42OTUzIDIwOC40ODkgNDAuMDc4MSAyMDUuODcgNDAuMDc4MUMyMDMuMzAzIDQwLjA3ODEgMjAxLjIxMSA0MS42OTUzIDIwMS4yMTEgNDQuNDkwMlY1NFpNMjI1LjIyNCA1NC4zNTE2QzIyMC40MjUgNTQuMzUxNiAyMTYuNzUxIDUwLjY2MDIgMjE2Ljc1MSA0NS40NzQ2QzIxNi43NTEgNDAuMjg5MSAyMjAuNDI1IDM2Ljc3MzQgMjI1LjIyNCAzNi43NzM0QzIyOC4wODkgMzYuNzczNCAyMjkuOTg4IDM3LjgyODEgMjMxLjIzNiAzOS40Mjc3VjM3LjEyNUgyMzQuNzE2VjUyLjY4MTZDMjM0LjcxNiA1Ny45OTAyIDIzMS4xMTMgNjEuMzgyOCAyMjUuNDM1IDYxLjM4MjhDMjIyLjM0MSA2MS4zODI4IDIxOS40NzYgNjAuMDgyIDIxNy41NDIgNTcuNzYxN0wyMTkuODI3IDU1LjQ5NDFDMjIxLjQyNyA1Ny4yMzQ0IDIyMy4yMzggNTguMjE4OCAyMjUuNTA1IDU4LjIxODhDMjI4Ljk2OCA1OC4yMTg4IDIzMS4yMzYgNTYuMTk3MyAyMzEuMjM2IDUzLjEyMTFWNTEuNjk3M0MyMzAuMDU4IDUzLjIyNjYgMjI4LjA4OSA1NC4zNTE2IDIyNS4yMjQgNTQuMzUxNlpNMjI1LjY0NiAzOS45MDIzQzIyMi4zOTQgMzkuOTAyMyAyMjAuMjMyIDQyLjM2MzMgMjIwLjIzMiA0NS40NzQ2QzIyMC4yMzIgNDguNTg1OSAyMjIuMzk0IDUxLjIyMjcgMjI1LjY0NiA1MS4yMjI3QzIyOC44OTggNTEuMjIyNyAyMzEuMjE4IDQ4LjU4NTkgMjMxLjIxOCA0NS40NzQ2QzIzMS4yMTggNDIuMzYzMyAyMjguODggMzkuOTAyMyAyMjUuNjQ2IDM5LjkwMjNaTTI4LjExMzMgOTdIMjQuMTc1OEwzNC4wMzcxIDczLjEyODlIMzguMDQ0OUw0Ny45MDYyIDk3SDQzLjk2ODhMNDIuMDcwMyA5Mi4wMjU0SDMwLjAxMTdMMjguMTEzMyA5N1pNMzEuMTE5MSA4OC45NDkySDQwLjk2MjlMMzYuMDQxIDc3LjI1OThMMzEuMTE5MSA4OC45NDkyWk00OC42ODA0IDg4LjQ3NDZDNDguNjgwNCA4My4yODkxIDUyLjM1NDIgNzkuNzczNCA1Ny4xNTMgNzkuNzczNEM2MC4wMTgzIDc5Ljc3MzQgNjEuOTE2NyA4MC44MjgxIDYzLjE2NDggODIuNDI3N1Y3Mi4yNUg2Ni42NDUyVjk3SDYzLjE2NDhWOTQuNjk3M0M2MS45MTY3IDk2LjI5NjkgNjAuMDE4MyA5Ny4zNTE2IDU3LjE1MyA5Ny4zNTE2QzUyLjM1NDIgOTcuMzUxNiA0OC42ODA0IDkzLjY2MDIgNDguNjgwNCA4OC40NzQ2Wk01Ny41NzQ5IDgyLjkwMjNDNTQuMzIzIDgyLjkwMjMgNTIuMTYwOSA4NS4zNjMzIDUyLjE2MDkgODguNDc0NkM1Mi4xNjA5IDkxLjU4NTkgNTQuMzIzIDk0LjIyMjcgNTcuNTc0OSA5NC4yMjI3QzYwLjgyNjkgOTQuMjIyNyA2My4xNDcyIDkxLjU4NTkgNjMuMTQ3MiA4OC40NzQ2QzYzLjE0NzIgODUuMzYzMyA2MC44MDkzIDgyLjkwMjMgNTcuNTc0OSA4Mi45MDIzWk03NS44MDQxIDk3TDY5LjE1OTYgODAuMTI1SDcyLjkwMzhMNzcuODc4NCA5My41ODk4TDgyLjg1MyA4MC4xMjVIODYuNTk3MUw3OS45NTI2IDk3SDc1LjgwNDFaTTg3LjU4MjIgOTIuMjAxMkM4Ny41ODIyIDg5LjAzNzEgOTAuNjA1NiA4Ni44NTc0IDk1LjAzNTMgODYuODU3NEM5Ny4wNTY4IDg2Ljg1NzQgOTguNTE1OCA4Ny4yNzkzIDk5LjI4OTIgODcuNjQ4NFY4Ni43MzQ0Qzk5LjI4OTIgODQuNjI1IDk3LjU4NDEgODMuMDQzIDk0Ljk2NSA4My4wNDNDOTIuODczMiA4My4wNDMgOTEuMTMzIDg0LjIzODMgOTAuMTMxIDg1LjM4MDlMODcuOTMzOCA4My4yMDEyQzg5LjIzNDUgODEuNTQ4OCA5MS45NDE2IDc5Ljc3MzQgOTUuMDE3NyA3OS43NzM0Qzk5Ljc2MzggNzkuNzczNCAxMDIuNzcgODIuMzM5OCAxMDIuNzcgODYuNDM1NVY5N0g5OS4zNTk1Vjk0LjgyMDNDOTguMzIyNCA5Ni40MDIzIDk2LjM3MTMgOTcuMzUxNiA5NC4xMDM3IDk3LjM1MTZDOTAuNDQ3NCA5Ny4zNTE2IDg3LjU4MjIgOTUuNTA1OSA4Ny41ODIyIDkyLjIwMTJaTTkxLjA5NzggOTIuMDc4MUM5MS4wOTc4IDkzLjYwNzQgOTIuNjI3MSA5NC41MDM5IDk0LjYxMzQgOTQuNTAzOUM5Ny4zNTU2IDk0LjUwMzkgOTkuMjg5MiA5Mi42MjMgOTkuMjg5MiA5MC4zMjAzQzk4LjU2ODUgODkuOTUxMiA5Ni45NTEzIDg5LjUxMTcgOTUuMTIzMiA4OS41MTE3QzkyLjkyNTkgODkuNTExNyA5MS4wOTc4IDkwLjI1IDkxLjA5NzggOTIuMDc4MVpNMTEwLjY2MyA5N0gxMDcuMTgzVjgwLjEyNUgxMTAuNjgxVjgyLjI1MkMxMTEuMjQzIDgxLjM5MDYgMTEyLjg0MyA3OS43NzM0IDExNS44NjYgNzkuNzczNEMxMjAuNTA3IDc5Ljc3MzQgMTIyLjk1IDgyLjY1NjIgMTIyLjk1IDg2Ljc1MlY5N0gxMTkuNDdWODcuNDkwMkMxMTkuNDcgODQuNjk1MyAxMTcuOTQgODMuMDc4MSAxMTUuMzIxIDgzLjA3ODFDMTEyLjc1NSA4My4wNzgxIDExMC42NjMgODQuNjk1MyAxMTAuNjYzIDg3LjQ5MDJWOTdaTTEzNS4wNDUgOTcuMzUxNkMxMjkuOTI5IDk3LjM1MTYgMTI2LjA5NyA5My40NjY4IDEyNi4wOTcgODguNTQ0OUMxMjYuMDk3IDgzLjYwNTUgMTMwLjA4OCA3OS43NzM0IDEzNS4xODUgNzkuNzczNEMxMzguNTA3IDc5Ljc3MzQgMTQxLjI4NSA4MS41MTM3IDE0Mi44NjcgODQuMzk2NUwxNDAuMTc3IDg2LjIyNDZDMTM5LjEyMyA4NC4yNzM0IDEzNy4yMjQgODMuMDQzIDEzNS4xMTUgODMuMDQzQzEzMS44NjMgODMuMDQzIDEyOS42MTMgODUuNDUxMiAxMjkuNjEzIDg4LjU0NDlDMTI5LjYxMyA5MS42NTYyIDEzMS45MTYgOTQuMDgyIDEzNS4wNDUgOTQuMDgyQzEzNy4yNDIgOTQuMDgyIDEzOS4wNyA5Mi45MjE5IDE0MC4yMyA5MC45MThMMTQyLjg0OSA5Mi43NjM3QzE0MS4zMDIgOTUuNTQxIDEzOC40NTUgOTcuMzUxNiAxMzUuMDQ1IDk3LjM1MTZaTTE0NC41NTUgODguNTgwMUMxNDQuNTU1IDgzLjU1MjcgMTQ4LjE1OSA3OS43NzM0IDE1My4yNzQgNzkuNzczNEMxNTguMTk2IDc5Ljc3MzQgMTYxLjM5NSA4My40Mjk3IDE2MS4zOTUgODcuOTQ3M0MxNjEuMzk1IDg4LjQ3NDYgMTYxLjM2IDg5LjAxOTUgMTYxLjI1NCA4OS41NjQ1SDE0OC4xNTlDMTQ4LjMxNyA5Mi4wOTU3IDE1MC40NzkgOTQuMDgyIDE1My4zOTcgOTQuMDgyQzE1NS41MDYgOTQuMDgyIDE1Ny4xOTQgOTMuMTg1NSAxNTguNDU5IDkxLjE5OTJMMTYxLjAyNiA5My4wNjI1QzE1OS40NjEgOTUuODc1IDE1Ni4zODUgOTcuMzUxNiAxNTMuMzk3IDk3LjM1MTZDMTQ4LjI5OSA5Ny4zNTE2IDE0NC41NTUgOTMuNTg5OCAxNDQuNTU1IDg4LjU4MDFaTTE0OC4yNDYgODYuOTYyOUgxNTcuODYyQzE1Ny42NTEgODQuNTg5OCAxNTUuNjY0IDgyLjkxOTkgMTUzLjIzOSA4Mi45MTk5QzE1MC42NTUgODIuOTE5OSAxNDguNjg2IDg0LjU4OTggMTQ4LjI0NiA4Ni45NjI5Wk0xNjMuNjEgODguNDc0NkMxNjMuNjEgODMuMjg5MSAxNjcuMjg0IDc5Ljc3MzQgMTcyLjA4MyA3OS43NzM0QzE3NC45NDggNzkuNzczNCAxNzYuODQ3IDgwLjgyODEgMTc4LjA5NSA4Mi40Mjc3VjcyLjI1SDE4MS41NzVWOTdIMTc4LjA5NVY5NC42OTczQzE3Ni44NDcgOTYuMjk2OSAxNzQuOTQ4IDk3LjM1MTYgMTcyLjA4MyA5Ny4zNTE2QzE2Ny4yODQgOTcuMzUxNiAxNjMuNjEgOTMuNjYwMiAxNjMuNjEgODguNDc0NlpNMTcyLjUwNSA4Mi45MDIzQzE2OS4yNTMgODIuOTAyMyAxNjcuMDkxIDg1LjM2MzMgMTY3LjA5MSA4OC40NzQ2QzE2Ny4wOTEgOTEuNTg1OSAxNjkuMjUzIDk0LjIyMjcgMTcyLjUwNSA5NC4yMjI3QzE3NS43NTcgOTQuMjIyNyAxNzguMDc3IDkxLjU4NTkgMTc4LjA3NyA4OC40NzQ2QzE3OC4wNzcgODUuMzYzMyAxNzUuNzM5IDgyLjkwMjMgMTcyLjUwNSA4Mi45MDIzWiIgZmlsbD0iIzQ5NDk0OSIvPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8xMTkyNV8xMDQ2Ij4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjYwIiBmaWxsPSJ3aGl0ZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzI4KSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=">
+
+<h1>Why It's Worth Your Time</h1>
+<p>The attack surface of web security is broader than it seems. From authentication and access-control mechanisms like CSRF tokens and CORS policies, to internal browser structures like the DOM and CSS engines, and all the way to the web caching layer — each layer has its own security mechanisms, and each can break down in its own way. Recent security conferences and bug bounty reports continue to surface new attack techniques that dig into these diverse layers, and knowing just one area is no longer enough.</p>
+<p>This Path takes a broad look at the web's major attack surfaces from an attacker's perspective without sacrificing depth. Through hands-on exercises, you will see firsthand how each security mechanism works, under what conditions it fails, and how attackers exploit it. Starting from CSRF/CORS bypass and moving through XS-Search, CSS Injection, DOM Clobbering, and RPO to web cache attacks, it provides systematic coverage with a focus on understanding the structural reasons defenses break down. In an era flooded with new vulnerabilities, you will not only keep pace with the latest trends but also build the ability to discover unknown vulnerabilities on your own.</p>
+<h1>Topics Covered</h1>
+<ul>
+<li>Validation flaws in CSRF tokens and the latest bypass techniques</li>
+<li>The security model of CORS policies and the attack surface created by misconfiguration</li>
+<li>XS-Search side-channel attacks and the defensive role and limitations of SameSite cookies</li>
+<li>UI manipulation through CSS Injection and data exfiltration via attribute selectors</li>
+<li>The mechanics behind DOM Clobbering and DOM-based XSS</li>
+<li>RPO that exploits differences in URL path interpretation, and its chained attacks</li>
+<li>How web caches work, and cache poisoning and deception attacks</li>
+</ul>
+<h1>Recommended For</h1>
+<ul>
+<li>Those who want a broad, attacker's-perspective understanding of diverse attack surfaces</li>
+<li>Those who want to proactively learn the latest security trends and apply them in practice</li>
+<li>Aspiring white-hat hackers, security researchers, and security consultants</li>
+<li>Security engineers and developers who want to assess and strengthen the security of their web services</li>
+</ul>
+<h1>Prerequisite Knowledge</h1>
+<ul>
+<li>Understanding of web hacking fundamentals (completing the Web Hacking Path is recommended)</li>
+<li>Basic knowledge of HTML, CSS, and JavaScript</li>
+<li>Understanding of the HTTP protocol and the Same-Origin Policy (SOP)</li>
+<li>Understanding of how web browsers work and the client-server model (recommended)</li>
+</ul>
+<ol><li><div>
+        1
+      </div> <div><div level="1" seo_title="Client-Side Template Injection (CSTI)" category_name="Web Hacking" category_slug="web-hacking" description="# Topics Covered
+- CSTI vulnerabilities in frontend frameworks and their potential for XSS attacks
+- CSTI exploitation in AngularJS and Vue
+
+# Recommended For
+- Those interested in web application security
+- Anyone looking to understand security flaws in frontend frameworks
+
+# Prerequisite Knowledge
+- Basic understanding of JavaScript and frontend frameworks
+- Basic knowledge of XSS and web security concepts" seo_description="Explore Client Side Template Injection (CSTI) vulnerabilities in frontend frameworks and XSS attacks via CSTI." average_time="120" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object],[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/client-side-injection"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/client-side-injection">Client-Side Template Injection (CSTI)</a></div> <div><div><span></span> <span>
+      9.7
+    </span></div> <span>(33)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/client-side-injection">Client-Side Template Injection (CSTI)</a></div> <div><div><span></span> <span>
+      9.7
+    </span></div> <span>(33)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Understand CSTI vulnerabilities in frontend frameworks and learn how to exploit them for XSS attacks.
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <div><span></span> <span>1 quizzes</span> <span>1</span></div> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Client-Side Template Injection (CSTI)</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/329">
+        [WHA-C] Exploit Tech: Client Side Template Injection
+      </a> <a href="https://learn.dreamhack.io/329">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/quiz/45">
+        Quiz: Client Side Template Injection
+      </a> <a href="https://learn.dreamhack.io/quiz/45">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] Client Side Template Injection</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/336">
+        [WHA-C] Exercise: Client Side Template Injection
+      </a> <a href="https://learn.dreamhack.io/336">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/437">
+        Client Side Template Injection
+      </a> <a href="/wargame/challenges/437">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        2
+      </div> <div><div level="2" seo_title="XS-Search" category_name="Web Hacking" category_slug="web-hacking" description="# Topics Covered
+- How XS-Search attacks work and exploitation techniques
+- The impact of SameSite cookie settings in XS-Search attacks
+
+# Recommended For
+- Individuals interested in web application security
+- Those looking to understand client-side vulnerabilities
+
+# Prerequisite Knowledge
+- Basic knowledge of web hacking
+- Basic understanding of HTTP requests and responses" seo_description="Explore XS-Search attacks to bypass Same-Origin Policy and extract secret information." average_time="90" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/xs-search"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/xs-search">XS-Search</a></div> <div><div><span></span> <span>
+      9.8
+    </span></div> <span>(10)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/xs-search">XS-Search</a></div> <div><div><span></span> <span>
+      9.8
+    </span></div> <span>(10)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Learn how to bypass SOP using the XS-Search attack technique and extract sensitive information.
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <div><span></span> <span>1 quizzes</span> <span>1</span></div> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>XS-Search</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/330">
+        [WHA-C] Exploit Tech: XS-Search
+      </a> <a href="https://learn.dreamhack.io/330">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/quiz/52">
+        Quiz: XS-Search
+      </a> <a href="https://learn.dreamhack.io/quiz/52">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] XS-Search</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/338">
+        [WHA-C] Exercise: XS-Search
+      </a> <a href="https://learn.dreamhack.io/338">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/443">
+        XS-Search
+      </a> <a href="/wargame/challenges/443">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        3
+      </div> <div><div level="3" seo_title="CSS Injection" category_name="Web Hacking" category_slug="web-hacking" description="# Topics Covered
+- Concept of CSS Injection attacks
+- UI manipulation via CSS Injection attacks
+- Utilizing CSS gadgets and attribute selectors for external requests and data exfiltration
+
+# Recommended For
+- Individuals interested in web application security
+- Those looking to learn vulnerabilities in CSS
+
+# Prerequisite Knowledge
+- Basic knowledge of web development (HTML, CSS)
+- Basic knowledge of web hacking" seo_description="Explore CSS Injection techniques for UI manipulation and data exfiltration." average_time="60" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/css-injection"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/css-injection">CSS Injection</a></div> <div><div><span></span> <span>
+      9.0
+    </span></div> <span>(1)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/css-injection">CSS Injection</a></div> <div><div><span></span> <span>
+      9.0
+    </span></div> <span>(1)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Explore CSS Injection techniques for web page UI manipulation and data exfiltration.
+      </div> <div><div><span></span> <span>1 courses</span> <span>1</span></div> <div><span></span> <span>1 Labs</span> <span>1</span></div> <div><span></span> <span>1 quizzes</span> <span>1</span></div> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>CSS Injection</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/327">
+        [WHA-C] Exploit Tech: CSS Injection
+      </a> <a href="https://learn.dreamhack.io/327">
+        Start
+      </a></div> <div><div><div></div> <div><span></span></div> <div><!----> <a href="https://learn.dreamhack.io/labs/64b26346-d36e-4e25-bc1d-addc1a33c6fb">
+        Lab: CSS Injection
+      </a></div> <a href="https://learn.dreamhack.io/labs/64b26346-d36e-4e25-bc1d-addc1a33c6fb">
+    Start Lab
+  </a></div></div></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/quiz/47">
+        Quiz: CSS Injection
+      </a> <a href="https://learn.dreamhack.io/quiz/47">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Self-practice] CSS Injection</div> <div><div><div><div><span></span></div> <a href="/wargame/challenges/421">
+        CSS Injection
+      </a> <a href="/wargame/challenges/421">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        4
+      </div> <div><div level="4" seo_title="DOM Vulnerability" category_name="Web Hacking" category_slug="web-hacking" description="# Topics Covered
+- Understanding the concept of DOM and DOM Clobbering
+- Security vulnerabilities caused by DOM Clobbering
+- Causes and prevention of DOM-based XSS
+
+# Recommended For
+- Individuals interested in web application security
+- Those looking to understand client-side vulnerabilities
+
+# Prerequisite Knowledge
+- Basic knowledge of web development (HTML, JavaScript)
+- Basic knowledge of web hacking" seo_description="Explore DOM-related security vulnerability and attack method." average_time="60" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object]" dreamhack_tags="[object Object],[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/dom-javascript"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/dom-javascript">DOM Vulnerability</a></div> <div><div><span></span> <span>
+      9.0
+    </span></div> <span>(3)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/dom-javascript">DOM Vulnerability</a></div> <div><div><span></span> <span>
+      9.0
+    </span></div> <span>(3)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Explore DOM-related security vulnerabilities and attack methods.
+      </div> <div><div><span></span> <span>1 courses</span> <span>1</span></div> <div><span></span> <span>1 Labs</span> <span>1</span></div> <div><span></span> <span>1 quizzes</span> <span>1</span></div> <div><span></span> <span>1 challenges</span> <span>1</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Document Object Model Vulnerability</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/326">
+        [WHA-C] Exploit Tech: Document Object Model Vulnerability
+      </a> <a href="https://learn.dreamhack.io/326">
+        Start
+      </a></div> <div><div><div></div> <div><span></span></div> <div><!----> <a href="https://learn.dreamhack.io/labs/6f243611-418c-41e6-96c3-492d30077b67">
+        Lab: DOM Clobbering
+      </a></div> <a href="https://learn.dreamhack.io/labs/6f243611-418c-41e6-96c3-492d30077b67">
+    Start Lab
+  </a></div></div></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/quiz/46">
+        Quiz: Document Object Model Vulnerability
+      </a> <a href="https://learn.dreamhack.io/quiz/46">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Self-practice] DOM XSS</div> <div><div><div><div><span></span></div> <a href="/wargame/challenges/438">
+        DOM XSS
+      </a> <a href="/wargame/challenges/438">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        5
+      </div> <div><div level="5" seo_title="Relative Path Overwrite (RPO)" category_name="Web Hacking" category_slug="web-hacking" description="# Topics Covered
+- Vulnerabilities from URL rewriting and relative path interpretation
+- Connecting RPO with further attacks
+
+# Recommended For
+- Individuals interested in web application security
+- Those looking to understand client-side vulnerabilities
+
+# Prerequisite Knowledge
+- Understanding of basic web application architecture and URL
+- Basic knowledge of web hacking" seo_description="Explore Relative Path Overwrite (RPO) vulnerabilities and their related attacks." average_time="90" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object],[object Object]" dreamhack_tags="[object Object],[object Object],[object Object]" is_accessible="true"><a href="/lecture/units/relative-path-overwrite"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/relative-path-overwrite">Relative Path Overwrite (RPO)</a></div> <div><div><span></span> <span>
+      9.5
+    </span></div> <span>(4)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/relative-path-overwrite">Relative Path Overwrite (RPO)</a></div> <div><div><span></span> <span>
+      9.5
+    </span></div> <span>(4)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Explore Relative Path Overwrite (RPO) vulnerabilities and their related attacks.
+      </div> <div><div><span></span> <span>2 courses</span> <span>2</span></div> <!----> <div><span></span> <span>1 quizzes</span> <span>1</span></div> <div><span></span> <span>2 challenges</span> <span>2</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Relative Path Overwrite</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/575">
+        [WHA-C] Exploit Tech: Relative Path Overwrite
+      </a> <a href="https://learn.dreamhack.io/575">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/quiz/48">
+        Quiz: Relative Path Overwrite
+      </a> <a href="https://learn.dreamhack.io/quiz/48">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] Relative Path Overwrite</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/335">
+        [WHA-C] Exercise: Relative Path Overwrite
+      </a> <a href="https://learn.dreamhack.io/335">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/439">
+        Relative Path Overwrite
+      </a> <a href="/wargame/challenges/439">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Self-practice] Relative Path Overwrite Advanced</div> <div><div><div><div><span></span></div> <a href="/wargame/challenges/440">
+        Relative Path Overwrite Advanced
+      </a> <a href="/wargame/challenges/440">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li><li><div>
+        6
+      </div> <div><div level="6" seo_title="Web Cache Techniques" category_name="Web Hacking" category_slug="web-hacking" description="# Topic Covered
+- Concepts of web cache and its behavior
+- Possible Vulnerabilites in web cache
+- Attack methods targeting web cache
+
+# Recommended for
+- Those who want to learn new attack surface towards the web environment
+- Those who are interested in bug bounties in web environment
+
+# Prerequisites
+- Fundamental web hacking knowledge
+- Understandings on client-server model and HTTP" seo_description="Learn vulnerabilities in web caches and attacks targeting them." average_time="450" is_started="true" my_feedbacks="" is_purchased="true" digital_contents="[object Object]" objectives="[object Object],[object Object],[object Object],[object Object],[object Object]" dreamhack_tags="" is_accessible="true"><a href="/lecture/units/web-cache-techniques"><div><!----></div></a> <div><div><div><div><a href="/lecture/units/web-cache-techniques">Web Cache Techniques</a></div> <div><div><span></span> <span>
+      9.6
+    </span></div> <span>(10)</span></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div><div>
+              Owned
+            </div></div></div></div> <div><div><a href="/lecture/units/web-cache-techniques">Web Cache Techniques</a></div> <div><div><span></span> <span>
+      9.6
+    </span></div> <span>(10)</span></div> <div><div><div><!----></div> <div><div>
+                Owned
+              </div></div></div></div> <div><span>
+  Tier 2
+</span> <span>
+  Medium
+</span></div></div> <div><div>
+        Learn vulnerabilities in web caches and attacks targeting them.
+      </div> <div><div><span></span> <span>5 courses</span> <span>5</span></div> <!----> <div><span></span> <span>1 quizzes</span> <span>1</span></div> <div><span></span> <span>2 challenges</span> <span>2</span></div></div></div></div></div> <div><div></div> <div><div><div><div>Background: Web Cache</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/866">
+        Background: Web Cache
+      </a> <a href="https://learn.dreamhack.io/866">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/quiz/116">
+        Quiz: Background: Web Cache
+      </a> <a href="https://learn.dreamhack.io/quiz/116">
+        Start
+      </a></div> <!----></div></div></div><div><div>Web Cache Poisoning</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/867">
+        Web Cache Poisoning
+      </a> <a href="https://learn.dreamhack.io/867">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] Web Cache Poisoning</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/868">
+        Exercise: Web Cache Poisoning
+      </a> <a href="https://learn.dreamhack.io/868">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/2755">
+        Web Cache Poisoning
+      </a> <a href="/wargame/challenges/2755">
+        Start
+      </a></div> <!----></div></div></div><div><div>Web Cache Deception</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/869">
+        Web Cache Deception
+      </a> <a href="https://learn.dreamhack.io/869">
+        Start
+      </a></div> <!----></div></div></div><div><div>[Exercise] Web Cache Deception</div> <div><div><div><div><span></span></div> <a href="https://learn.dreamhack.io/870">
+        Exercise: Web Cache Deception
+      </a> <a href="https://learn.dreamhack.io/870">
+        Start
+      </a></div> <!----></div><div><div><div><span></span></div> <a href="/wargame/challenges/2756">
+        Web Cache Deception
+      </a> <a href="/wargame/challenges/2756">
+        Start
+      </a></div> <!----></div></div></div></div></div></div></div></li></ol>
